@@ -10,6 +10,7 @@ import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import Index from "./pages/Index";
 import KanbanPage from "./pages/KanbanPage";
 import ReportsPage from "./pages/ReportsPage";
+import ReportCreatorPage from "./pages/ReportCreatorPage";
 import SchedulePage from "./pages/SchedulePage";
 import CategoryPage from "./pages/CategoryPage";
 import LoginPage from "./pages/LoginPage";
@@ -42,6 +43,7 @@ const App = () => (
                         <Route path="/" element={<Index />} />
                         <Route path="/kanban" element={<KanbanPage />} />
                         <Route path="/reports" element={<ReportsPage />} />
+                        <Route path="/reports/create" element={<ReportCreatorPage />} />
                         <Route path="/schedule" element={<SchedulePage />} />
                         <Route path="/category/:category" element={<CategoryPage />} />
                         <Route path="*" element={<NotFound />} />

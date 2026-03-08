@@ -1,5 +1,8 @@
 import { useReports } from "@/hooks/useReports";
-import { FileText, Download, Eye } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { FileText, Download, Eye, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 
 const categoryBadge: Record<string, string> = {
@@ -11,6 +14,8 @@ const categoryBadge: Record<string, string> = {
 
 export default function ReportsPage() {
   const { data: reports = [], isLoading } = useReports();
+  const { role } = useAuth();
+  const navigate = useNavigate();
 
   if (isLoading) {
     return (
@@ -22,9 +27,16 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Reports</h1>
-        <p className="mt-1 text-sm text-muted-foreground">View and generate project reports</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Reports</h1>
+          <p className="mt-1 text-sm text-muted-foreground">View and generate project reports</p>
+        </div>
+        {role === "admin" && (
+          <Button onClick={() => navigate("/reports/create")}>
+            <Plus className="h-4 w-4 mr-1" /> Create Report
+          </Button>
+        )}
       </div>
 
       <div className="grid gap-4">
