@@ -1,13 +1,13 @@
 import { ReactNode } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
-import { useRole } from "@/contexts/RoleContext";
-import { Bot } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { Bot, LogOut } from "lucide-react";
 import { useState } from "react";
 import { AIChatPanel } from "./AIChatPanel";
 
 export function DashboardLayout({ children }: { children: ReactNode }) {
-  const { role } = useRole();
+  const { role, user, signOut } = useAuth();
   const [aiOpen, setAiOpen] = useState(false);
 
   return (
@@ -25,12 +25,22 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <span className="hidden sm:inline text-xs text-muted-foreground truncate max-w-[150px]">
+                {user?.email}
+              </span>
               <button
                 onClick={() => setAiOpen(!aiOpen)}
                 className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary transition-all hover:bg-primary/20"
               >
                 <Bot className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">AI Assistant</span>
+              </button>
+              <button
+                onClick={signOut}
+                className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Sign Out</span>
               </button>
             </div>
           </header>
