@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SlideCanvas } from "@/components/reports/SlideCanvas";
 import { SlideThumbList } from "@/components/reports/SlideThumbList";
-import { SlideData, SlideRenderer } from "@/components/reports/SlideTemplates";
+import { SlideData, SlideRenderer, SlideUpdateHandler } from "@/components/reports/SlideTemplates";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -76,6 +76,25 @@ export default function ReportCreatorPage() {
     setSlides((prev) => prev.filter((_, i) => i !== index));
     setActiveSlide(Math.min(activeSlide, slides.length - 2));
   };
+
+  const updateSlide = useCallback((index: number, updater: (s: SlideData) => SlideData) => {
+    setSlides((prev) => prev.map((s, i) => (i === index ? updater(s) : s)));
+  }, []);
+
+  const makeHandlers = useCallback((index: number): SlideUpdateHandler => ({
+    disabled: false,
+    onTitleChange: (title) => updateSlide(index, (s) => ({ ...s, title })),
+    onBulletChange: (bi, value) =>
+      updateSlide(index, (s) => ({
+        ...s,
+        bullets: (s.bullets || []).map((b, i) => (i === bi ? value : b)),
+      })),
+    onStatChange: (key, value) =>
+      updateSlide(index, (s) => ({
+        ...s,
+        stats: { ...(s.stats || {}), [key]: value },
+      })),
+  }), [updateSlide]);
 
   const generateWithAI = async () => {
     if (selectedCategories.length === 0) {
@@ -260,6 +279,7 @@ export default function ReportCreatorPage() {
             activeSlide={activeSlide}
             onSelect={setActiveSlide}
             onRemove={removeSlide}
+            makeHandlers={makeHandlers}
           />
         </TabsContent>
 
@@ -278,6 +298,7 @@ export default function ReportCreatorPage() {
             activeSlide={activeSlide}
             onSelect={setActiveSlide}
             onRemove={removeSlide}
+            makeHandlers={makeHandlers}
           />
         </TabsContent>
       </Tabs>
@@ -290,11 +311,13 @@ function SlideEditor({
   activeSlide,
   onSelect,
   onRemove,
+  makeHandlers,
 }: {
   slides: SlideData[];
   activeSlide: number;
   onSelect: (i: number) => void;
   onRemove: (i: number) => void;
+  makeHandlers: (index: number) => SlideUpdateHandler;
 }) {
   return (
     <div className="flex flex-1 min-h-0 gap-3">
@@ -308,7 +331,7 @@ function SlideEditor({
         {slides.length > 0 ? (
           <>
             <SlideCanvas>
-              <SlideRenderer slide={slides[activeSlide]} />
+              <SlideRenderer slide={slides[activeSlide]} handlers={makeHandlers(activeSlide)} />
             </SlideCanvas>
             {/* Nav overlay */}
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-card/90 backdrop-blur-sm rounded-full px-4 py-2 border border-border shadow-sm">
