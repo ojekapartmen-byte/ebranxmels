@@ -1,0 +1,335 @@
+import { useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { SlideCanvas } from "@/components/reports/SlideCanvas";
+import { SlideThumbList } from "@/components/reports/SlideThumbList";
+import { SlideData, SlideRenderer } from "@/components/reports/SlideTemplates";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+import {
+  Plus, Sparkles, Save, Presentation, ArrowLeft, ChevronLeft, ChevronRight,
+  Type, ListChecks, BarChart3, Clock, Activity
+} from "lucide-react";
+
+const CATEGORIES = [
+  { value: "design", label: "Design" },
+  { value: "development", label: "Development" },
+  { value: "security", label: "Security" },
+  { value: "seo", label: "SEO" },
+] as const;
+
+const SLIDE_TYPES: { type: SlideData["type"]; label: string; icon: React.ReactNode }[] = [
+  { type: "title", label: "Title", icon: <Type className="h-4 w-4" /> },
+  { type: "task-summary", label: "Task Summary", icon: <ListChecks className="h-4 w-4" /> },
+  { type: "category-stats", label: "Category Stats", icon: <BarChart3 className="h-4 w-4" /> },
+  { type: "timeline", label: "Timeline", icon: <Clock className="h-4 w-4" /> },
+  { type: "metrics", label: "Metrics", icon: <Activity className="h-4 w-4" /> },
+];
+
+const defaultSlide = (type: SlideData["type"]): SlideData => {
+  switch (type) {
+    case "title":
+      return { type: "title", title: "Report Title", bullets: ["Web Development", "SEO"] };
+    case "task-summary":
+      return { type: "task-summary", title: "Task Summary", bullets: ["Task 1 - In Progress", "Task 2 - Done", "Task 3 - Review"] };
+    case "category-stats":
+      return { type: "category-stats", title: "Category Breakdown", stats: { design: 25, development: 45, security: 15, seo: 35 } };
+    case "timeline":
+      return { type: "timeline", title: "Project Timeline", bullets: ["Planning", "Design", "Development", "Testing", "Launch"] };
+    case "metrics":
+      return { type: "metrics", title: "Key Metrics", stats: { "Total Tasks": 24, "Completed": 16, "In Progress": 5, "Overdue": 3 } };
+  }
+};
+
+export default function ReportCreatorPage() {
+  const navigate = useNavigate();
+  const { role } = useAuth();
+  const [reportTitle, setReportTitle] = useState("Progress Report");
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(["development", "seo"]);
+  const [slides, setSlides] = useState<SlideData[]>([
+    defaultSlide("title"),
+  ]);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [generating, setGenerating] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [presenting, setPresenting] = useState(false);
+
+  const toggleCategory = (cat: string) => {
+    setSelectedCategories((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
+    );
+  };
+
+  const addSlide = (type: SlideData["type"]) => {
+    const newSlide = defaultSlide(type);
+    setSlides((prev) => [...prev, newSlide]);
+    setActiveSlide(slides.length);
+  };
+
+  const removeSlide = (index: number) => {
+    if (slides.length <= 1) return;
+    setSlides((prev) => prev.filter((_, i) => i !== index));
+    setActiveSlide(Math.min(activeSlide, slides.length - 2));
+  };
+
+  const generateWithAI = async () => {
+    if (selectedCategories.length === 0) {
+      toast.error("Select at least one category");
+      return;
+    }
+    setGenerating(true);
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-report`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+          body: JSON.stringify({ categories: selectedCategories, reportTitle }),
+        }
+      );
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error || "Failed to generate report");
+      }
+
+      const data = await response.json();
+      if (data.slides && data.slides.length > 0) {
+        setSlides(data.slides);
+        setActiveSlide(0);
+        toast.success(`Generated ${data.slides.length} slides`);
+      }
+    } catch (e: any) {
+      toast.error(e.message || "Failed to generate report");
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const saveReport = async () => {
+    if (role !== "admin") {
+      toast.error("Only admins can save reports");
+      return;
+    }
+    setSaving(true);
+    try {
+      const { data: report, error: reportError } = await supabase
+        .from("reports")
+        .insert({
+          title: reportTitle,
+          category: selectedCategories[0] as any || "development",
+          status: "draft" as const,
+          summary: `${slides.length} slides covering ${selectedCategories.join(", ")}`,
+        })
+        .select("id")
+        .single();
+
+      if (reportError) throw reportError;
+
+      const slideRows = slides.map((s, i) => ({
+        report_id: report.id,
+        slide_index: i,
+        slide_type: s.type,
+        title: s.title,
+        content: { bullets: s.bullets || [], stats: s.stats || {} },
+      }));
+
+      const { error: slidesError } = await supabase
+        .from("report_slides")
+        .insert(slideRows);
+
+      if (slidesError) throw slidesError;
+
+      toast.success("Report saved!");
+      navigate("/reports");
+    } catch (e: any) {
+      toast.error(e.message || "Failed to save report");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handlePresent = useCallback(() => {
+    setPresenting(true);
+    document.documentElement.requestFullscreen?.();
+  }, []);
+
+  const exitPresent = useCallback(() => {
+    setPresenting(false);
+    if (document.fullscreenElement) document.exitFullscreen?.();
+  }, []);
+
+  // Fullscreen presentation mode
+  if (presenting) {
+    return (
+      <div
+        className="fixed inset-0 z-50 bg-black flex items-center justify-center"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") exitPresent();
+          if (e.key === "ArrowRight" || e.key === " ") setActiveSlide((p) => Math.min(p + 1, slides.length - 1));
+          if (e.key === "ArrowLeft") setActiveSlide((p) => Math.max(p - 1, 0));
+        }}
+        ref={(el) => el?.focus()}
+      >
+        <SlideCanvas>
+          <SlideRenderer slide={slides[activeSlide]} />
+        </SlideCanvas>
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4">
+          <Button variant="ghost" size="icon" className="text-white/70 hover:text-white" onClick={() => setActiveSlide((p) => Math.max(p - 1, 0))}>
+            <ChevronLeft className="h-6 w-6" />
+          </Button>
+          <span className="text-white/70 text-sm font-mono">{activeSlide + 1} / {slides.length}</span>
+          <Button variant="ghost" size="icon" className="text-white/70 hover:text-white" onClick={() => setActiveSlide((p) => Math.min(p + 1, slides.length - 1))}>
+            <ChevronRight className="h-6 w-6" />
+          </Button>
+          <Button variant="ghost" size="sm" className="text-white/70 hover:text-white ml-4" onClick={exitPresent}>
+            Exit
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col h-[calc(100vh-4rem)] gap-4">
+      {/* Top bar */}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="ghost" size="icon" onClick={() => navigate("/reports")}>
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <Input
+          value={reportTitle}
+          onChange={(e) => setReportTitle(e.target.value)}
+          className="max-w-xs font-semibold"
+        />
+        <div className="flex items-center gap-2 ml-auto">
+          <Button variant="outline" size="sm" onClick={handlePresent} disabled={slides.length === 0}>
+            <Presentation className="h-4 w-4 mr-1" /> Present
+          </Button>
+          {role === "admin" && (
+            <Button size="sm" onClick={saveReport} disabled={saving || slides.length === 0}>
+              <Save className="h-4 w-4 mr-1" /> {saving ? "Saving…" : "Save"}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Category picker */}
+      <div className="flex flex-wrap items-center gap-4">
+        <span className="text-sm text-muted-foreground font-medium">Categories:</span>
+        {CATEGORIES.map((cat) => (
+          <label key={cat.value} className="flex items-center gap-2 text-sm cursor-pointer">
+            <Checkbox
+              checked={selectedCategories.includes(cat.value)}
+              onCheckedChange={() => toggleCategory(cat.value)}
+            />
+            {cat.label}
+          </label>
+        ))}
+      </div>
+
+      {/* Mode tabs + editor */}
+      <Tabs defaultValue="manual" className="flex-1 flex flex-col min-h-0">
+        <TabsList className="w-fit">
+          <TabsTrigger value="manual">Manual</TabsTrigger>
+          <TabsTrigger value="ai">AI Generate</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="manual" className="flex-1 flex flex-col min-h-0 mt-3">
+          {/* Add slide buttons */}
+          <div className="flex flex-wrap gap-2 mb-3">
+            {SLIDE_TYPES.map((st) => (
+              <Button key={st.type} variant="outline" size="sm" onClick={() => addSlide(st.type)}>
+                {st.icon}
+                <span className="ml-1">{st.label}</span>
+              </Button>
+            ))}
+          </div>
+          <SlideEditor
+            slides={slides}
+            activeSlide={activeSlide}
+            onSelect={setActiveSlide}
+            onRemove={removeSlide}
+          />
+        </TabsContent>
+
+        <TabsContent value="ai" className="flex-1 flex flex-col min-h-0 mt-3">
+          <div className="mb-3">
+            <Button onClick={generateWithAI} disabled={generating}>
+              <Sparkles className="h-4 w-4 mr-1" />
+              {generating ? "Generating…" : "Generate Report with AI"}
+            </Button>
+            <p className="text-xs text-muted-foreground mt-1">
+              AI will analyze your tasks in the selected categories and create a full slide deck.
+            </p>
+          </div>
+          <SlideEditor
+            slides={slides}
+            activeSlide={activeSlide}
+            onSelect={setActiveSlide}
+            onRemove={removeSlide}
+          />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+function SlideEditor({
+  slides,
+  activeSlide,
+  onSelect,
+  onRemove,
+}: {
+  slides: SlideData[];
+  activeSlide: number;
+  onSelect: (i: number) => void;
+  onRemove: (i: number) => void;
+}) {
+  return (
+    <div className="flex flex-1 min-h-0 gap-3">
+      {/* Thumbnails sidebar */}
+      <div className="hidden md:block w-[180px] shrink-0 border border-border rounded-xl bg-card overflow-y-auto">
+        <SlideThumbList slides={slides} activeIndex={activeSlide} onSelect={onSelect} />
+      </div>
+
+      {/* Main canvas */}
+      <div className="flex-1 relative rounded-xl border border-border bg-muted overflow-hidden">
+        {slides.length > 0 ? (
+          <>
+            <SlideCanvas>
+              <SlideRenderer slide={slides[activeSlide]} />
+            </SlideCanvas>
+            {/* Nav overlay */}
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-card/90 backdrop-blur-sm rounded-full px-4 py-2 border border-border shadow-sm">
+              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onSelect(Math.max(activeSlide - 1, 0))} disabled={activeSlide === 0}>
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <span className="text-xs font-mono text-muted-foreground">{activeSlide + 1}/{slides.length}</span>
+              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onSelect(Math.min(activeSlide + 1, slides.length - 1))} disabled={activeSlide === slides.length - 1}>
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+              {slides.length > 1 && (
+                <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => onRemove(activeSlide)}>
+                  ✕
+                </Button>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="flex items-center justify-center h-full text-muted-foreground">
+            Add a slide to get started
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
