@@ -10,6 +10,7 @@ import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import Index from "./pages/Index";
 import KanbanPage from "./pages/KanbanPage";
 import ReportsPage from "./pages/ReportsPage";
+import ReportCreatorPage from "./pages/ReportCreatorPage";
 import SchedulePage from "./pages/SchedulePage";
 import CategoryPage from "./pages/CategoryPage";
 import LoginPage from "./pages/LoginPage";
