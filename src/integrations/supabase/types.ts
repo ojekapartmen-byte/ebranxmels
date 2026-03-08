@@ -38,6 +38,44 @@ export type Database = {
         }
         Relationships: []
       }
+      report_slides: {
+        Row: {
+          content: Json
+          created_at: string
+          id: string
+          report_id: string
+          slide_index: number
+          slide_type: string
+          title: string
+        }
+        Insert: {
+          content?: Json
+          created_at?: string
+          id?: string
+          report_id: string
+          slide_index: number
+          slide_type?: string
+          title?: string
+        }
+        Update: {
+          content?: Json
+          created_at?: string
+          id?: string
+          report_id?: string
+          slide_index?: number
+          slide_type?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_slides_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reports: {
         Row: {
           category: Database["public"]["Enums"]["task_category"]
