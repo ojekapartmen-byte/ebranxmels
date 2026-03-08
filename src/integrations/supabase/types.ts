@@ -20,7 +20,6 @@ export type Database = {
           created_at: string
           full_name: string | null
           id: string
-          role: string
           updated_at: string
         }
         Insert: {
@@ -28,7 +27,6 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id: string
-          role?: string
           updated_at?: string
         }
         Update: {
@@ -36,7 +34,6 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
-          role?: string
           updated_at?: string
         }
         Relationships: []
@@ -119,14 +116,40 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_user_role: { Args: { _user_id: string }; Returns: string }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
+      app_role: "admin" | "client"
       report_status: "draft" | "published"
       task_category: "design" | "development" | "security" | "seo"
       task_priority: "low" | "medium" | "high" | "urgent"
@@ -258,6 +281,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["admin", "client"],
       report_status: ["draft", "published"],
       task_category: ["design", "development", "security", "seo"],
       task_priority: ["low", "medium", "high", "urgent"],
