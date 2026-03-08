@@ -27,9 +27,16 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Reports</h1>
-        <p className="mt-1 text-sm text-muted-foreground">View and generate project reports</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">Reports</h1>
+          <p className="mt-1 text-sm text-muted-foreground">View and generate project reports</p>
+        </div>
+        {role === "admin" && (
+          <Button onClick={() => navigate("/reports/create")}>
+            <Plus className="h-4 w-4 mr-1" /> Create Report
+          </Button>
+        )}
       </div>
 
       <div className="grid gap-4">
