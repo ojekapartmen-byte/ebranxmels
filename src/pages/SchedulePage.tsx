@@ -1,6 +1,6 @@
-import { mockTasks } from "@/data/mockData";
+import { useTasks } from "@/hooks/useTasks";
 import { motion } from "framer-motion";
-import { Calendar, Clock } from "lucide-react";
+import { Calendar } from "lucide-react";
 
 const categoryDot: Record<string, string> = {
   design: "bg-category-design",
@@ -10,10 +10,19 @@ const categoryDot: Record<string, string> = {
 };
 
 export default function SchedulePage() {
-  const sortedTasks = [...mockTasks].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const { data: tasks = [], isLoading } = useTasks();
 
-  // Group by date
-  const grouped = sortedTasks.reduce<Record<string, typeof mockTasks>>((acc, task) => {
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  const sortedTasks = [...tasks].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+  const grouped = sortedTasks.reduce<Record<string, typeof tasks>>((acc, task) => {
     if (!acc[task.dueDate]) acc[task.dueDate] = [];
     acc[task.dueDate].push(task);
     return acc;
@@ -27,7 +36,7 @@ export default function SchedulePage() {
       </div>
 
       <div className="space-y-6">
-        {Object.entries(grouped).map(([date, tasks], gi) => (
+        {Object.entries(grouped).map(([date, dateTasks], gi) => (
           <motion.div
             key={date}
             initial={{ opacity: 0, y: 12 }}
@@ -37,10 +46,10 @@ export default function SchedulePage() {
             <div className="flex items-center gap-2 mb-3">
               <Calendar className="h-4 w-4 text-primary" />
               <h3 className="text-sm font-semibold text-foreground">{date}</h3>
-              <span className="text-[10px] text-muted-foreground">({tasks.length} tasks)</span>
+              <span className="text-[10px] text-muted-foreground">({dateTasks.length} tasks)</span>
             </div>
             <div className="ml-2 border-l-2 border-border pl-4 space-y-3">
-              {tasks.map((task) => (
+              {dateTasks.map((task) => (
                 <div
                   key={task.id}
                   className="flex items-start gap-3 rounded-lg border border-border bg-card p-3 transition-all hover:shadow-sm hover:border-primary/20"

@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
-import { mockTasks, mockReports } from "@/data/mockData";
+import { useTasks } from "@/hooks/useTasks";
+import { useReports } from "@/hooks/useReports";
 import { TaskCard } from "@/components/dashboard/TaskCard";
 import { TaskCategory } from "@/types/dashboard";
 import { Palette, Code2, Shield, Search, FileText } from "lucide-react";
@@ -15,9 +16,20 @@ const categoryMeta: Record<string, { label: string; icon: typeof Palette; colorC
 export default function CategoryPage() {
   const { category } = useParams<{ category: string }>();
   const meta = categoryMeta[category || ""] || categoryMeta.design;
-  const tasks = mockTasks.filter((t) => t.category === (category as TaskCategory));
-  const reports = mockReports.filter((r) => r.category === (category as TaskCategory));
+  const { data: allTasks = [], isLoading: tasksLoading } = useTasks();
+  const { data: allReports = [], isLoading: reportsLoading } = useReports();
+
+  const tasks = allTasks.filter((t) => t.category === (category as TaskCategory));
+  const reports = allReports.filter((r) => r.category === (category as TaskCategory));
   const Icon = meta.icon;
+
+  if (tasksLoading || reportsLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

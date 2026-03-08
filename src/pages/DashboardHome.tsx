@@ -1,22 +1,34 @@
 import { StatCard } from "@/components/dashboard/StatCard";
 import { TaskCard } from "@/components/dashboard/TaskCard";
 import { useRole } from "@/contexts/RoleContext";
-import { mockTasks, mockReports } from "@/data/mockData";
+import { useTasks } from "@/hooks/useTasks";
+import { useReports } from "@/hooks/useReports";
 import { CheckCircle2, Clock, AlertTriangle, ListTodo, Palette, Code2, Shield, Search } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function DashboardHome() {
   const { role } = useRole();
-  const recentTasks = mockTasks.slice(0, 4);
-  const completedCount = mockTasks.filter((t) => t.status === "done").length;
-  const inProgressCount = mockTasks.filter((t) => t.status === "in-progress").length;
+  const { data: tasks = [], isLoading: tasksLoading } = useTasks();
+  const { data: reports = [], isLoading: reportsLoading } = useReports();
+
+  const recentTasks = tasks.slice(0, 4);
+  const completedCount = tasks.filter((t) => t.status === "done").length;
+  const inProgressCount = tasks.filter((t) => t.status === "in-progress").length;
 
   const categories = [
-    { name: "Web Design", icon: Palette, count: mockTasks.filter((t) => t.category === "design").length, colorClass: "bg-category-design/10 category-design" },
-    { name: "Development", icon: Code2, count: mockTasks.filter((t) => t.category === "development").length, colorClass: "bg-category-dev/10 category-dev" },
-    { name: "Security", icon: Shield, count: mockTasks.filter((t) => t.category === "security").length, colorClass: "bg-category-security/10 category-security" },
-    { name: "SEO", icon: Search, count: mockTasks.filter((t) => t.category === "seo").length, colorClass: "bg-category-seo/10 category-seo" },
+    { name: "Web Design", icon: Palette, count: tasks.filter((t) => t.category === "design").length, colorClass: "bg-category-design/10 category-design" },
+    { name: "Development", icon: Code2, count: tasks.filter((t) => t.category === "development").length, colorClass: "bg-category-dev/10 category-dev" },
+    { name: "Security", icon: Shield, count: tasks.filter((t) => t.category === "security").length, colorClass: "bg-category-security/10 category-security" },
+    { name: "SEO", icon: Search, count: tasks.filter((t) => t.category === "seo").length, colorClass: "bg-category-seo/10 category-seo" },
   ];
+
+  if (tasksLoading || reportsLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -29,15 +41,13 @@ export default function DashboardHome() {
         </p>
       </div>
 
-      {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Total Tasks" value={mockTasks.length} subtitle="Across all categories" icon={ListTodo} color="bg-primary/10 text-primary" delay={0} />
-        <StatCard title="Completed" value={completedCount} subtitle={`${Math.round((completedCount / mockTasks.length) * 100)}% done`} icon={CheckCircle2} color="bg-category-seo/10 text-category-seo" delay={0.1} />
+        <StatCard title="Total Tasks" value={tasks.length} subtitle="Across all categories" icon={ListTodo} color="bg-primary/10 text-primary" delay={0} />
+        <StatCard title="Completed" value={completedCount} subtitle={`${tasks.length ? Math.round((completedCount / tasks.length) * 100) : 0}% done`} icon={CheckCircle2} color="bg-category-seo/10 text-category-seo" delay={0.1} />
         <StatCard title="In Progress" value={inProgressCount} subtitle="Active tasks" icon={Clock} color="bg-category-dev/10 text-category-dev" delay={0.2} />
-        <StatCard title="Reports" value={mockReports.length} subtitle={`${mockReports.filter((r) => r.status === "published").length} published`} icon={AlertTriangle} color="bg-category-security/10 text-category-security" delay={0.3} />
+        <StatCard title="Reports" value={reports.length} subtitle={`${reports.filter((r) => r.status === "published").length} published`} icon={AlertTriangle} color="bg-category-security/10 text-category-security" delay={0.3} />
       </div>
 
-      {/* Categories */}
       <div>
         <h2 className="text-sm font-semibold text-foreground mb-3">Categories</h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -61,7 +71,6 @@ export default function DashboardHome() {
         </div>
       </div>
 
-      {/* Recent Tasks */}
       <div>
         <h2 className="text-sm font-semibold text-foreground mb-3">Recent Tasks</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -71,7 +80,6 @@ export default function DashboardHome() {
         </div>
       </div>
 
-      {/* Client: Request Task */}
       {role === "client" && (
         <motion.div
           initial={{ opacity: 0, y: 16 }}

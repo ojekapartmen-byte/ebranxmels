@@ -1,4 +1,4 @@
-import { mockReports } from "@/data/mockData";
+import { useReports } from "@/hooks/useReports";
 import { FileText, Download, Eye } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -10,6 +10,16 @@ const categoryBadge: Record<string, string> = {
 };
 
 export default function ReportsPage() {
+  const { data: reports = [], isLoading } = useReports();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div>
@@ -18,7 +28,7 @@ export default function ReportsPage() {
       </div>
 
       <div className="grid gap-4">
-        {mockReports.map((report, i) => (
+        {reports.map((report, i) => (
           <motion.div
             key={report.id}
             initial={{ opacity: 0, y: 12 }}
