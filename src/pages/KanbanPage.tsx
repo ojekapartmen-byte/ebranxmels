@@ -1,5 +1,5 @@
 import { KanbanColumn } from "@/components/dashboard/KanbanColumn";
-import { mockTasks } from "@/data/mockData";
+import { useTasks } from "@/hooks/useTasks";
 import { TaskStatus } from "@/types/dashboard";
 import { useRole } from "@/contexts/RoleContext";
 import { Plus } from "lucide-react";
@@ -8,6 +8,15 @@ const statuses: TaskStatus[] = ["todo", "in-progress", "review", "done"];
 
 export default function KanbanPage() {
   const { role } = useRole();
+  const { data: tasks = [], isLoading } = useTasks();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -29,7 +38,7 @@ export default function KanbanPage() {
           <KanbanColumn
             key={status}
             status={status}
-            tasks={mockTasks.filter((t) => t.status === status)}
+            tasks={tasks.filter((t) => t.status === status)}
             index={i}
           />
         ))}
