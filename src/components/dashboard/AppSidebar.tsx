@@ -3,18 +3,14 @@ import {
   Columns3,
   FileText,
   CalendarDays,
-  Bot,
-  Settings,
-  ChevronDown,
   Palette,
   Code2,
   Shield,
   Search,
-  Users,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
-import { useRole } from "@/contexts/RoleContext";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   Sidebar,
   SidebarContent,
@@ -46,14 +42,13 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const location = useLocation();
-  const { role, setRole } = useRole();
+  const { role } = useAuth();
 
   const isActive = (path: string) => location.pathname === path;
 
   return (
     <Sidebar collapsible="icon">
       <SidebarContent>
-        {/* Logo */}
         <div className="flex items-center gap-2 px-4 py-5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">
             <LayoutDashboard className="h-4 w-4 text-primary-foreground" />
@@ -65,7 +60,6 @@ export function AppSidebar() {
           )}
         </div>
 
-        {/* Main Navigation */}
         <SidebarGroup>
           <SidebarGroupLabel>Navigation</SidebarGroupLabel>
           <SidebarGroupContent>
@@ -89,7 +83,6 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Categories */}
         <SidebarGroup>
           <SidebarGroupLabel>Categories</SidebarGroupLabel>
           <SidebarGroupContent>
@@ -114,19 +107,11 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter>
-        {/* Role Switcher */}
         <div className="px-3 pb-4">
           {!collapsed && (
-            <button
-              onClick={() => setRole(role === "admin" ? "client" : "admin")}
-              className="flex w-full items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-xs font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
-            >
-              <Users className="h-3.5 w-3.5" />
-              <span className="flex-1 text-left">
-                {role === "admin" ? "Admin / Worker" : "Client View"}
-              </span>
-              <ChevronDown className="h-3 w-3" />
-            </button>
+            <div className="rounded-lg bg-secondary px-3 py-2 text-xs font-medium text-secondary-foreground">
+              Role: {role === "admin" ? "Admin / Worker" : "Client"}
+            </div>
           )}
         </div>
       </SidebarFooter>
