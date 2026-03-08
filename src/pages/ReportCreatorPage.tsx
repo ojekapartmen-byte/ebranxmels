@@ -311,11 +311,13 @@ function SlideEditor({
   activeSlide,
   onSelect,
   onRemove,
+  makeHandlers,
 }: {
   slides: SlideData[];
   activeSlide: number;
   onSelect: (i: number) => void;
   onRemove: (i: number) => void;
+  makeHandlers: (index: number) => SlideUpdateHandler;
 }) {
   return (
     <div className="flex flex-1 min-h-0 gap-3">
@@ -329,7 +331,7 @@ function SlideEditor({
         {slides.length > 0 ? (
           <>
             <SlideCanvas>
-              <SlideRenderer slide={slides[activeSlide]} />
+              <SlideRenderer slide={slides[activeSlide]} handlers={makeHandlers(activeSlide)} />
             </SlideCanvas>
             {/* Nav overlay */}
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-card/90 backdrop-blur-sm rounded-full px-4 py-2 border border-border shadow-sm">
