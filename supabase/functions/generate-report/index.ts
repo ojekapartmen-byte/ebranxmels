@@ -72,7 +72,7 @@ Use the generate_slides tool to return structured slide data.`;
         model: "google/gemini-3-flash-preview",
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: `Generate a presentation report for the ${(categories || []).join(" and ")} tasks. Title: "${reportTitle}"` },
+          { role: "user", content: `Generate a presentation report for the ${(categories || []).join(" and ")} tasks. Title: "${reportTitle}"${prompt ? `. Custom instructions: ${prompt}` : ""}` },
         ],
         tools: [
           {
