@@ -1,7 +1,7 @@
 import { KanbanColumn } from "@/components/dashboard/KanbanColumn";
 import { useTasks } from "@/hooks/useTasks";
 import { TaskStatus } from "@/types/dashboard";
-import { useRole } from "@/contexts/RoleContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { Plus } from "lucide-react";
 
 const statuses: TaskStatus[] = ["todo", "in-progress", "review", "done"];
