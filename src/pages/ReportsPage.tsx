@@ -14,6 +14,8 @@ const categoryBadge: Record<string, string> = {
 
 export default function ReportsPage() {
   const { data: reports = [], isLoading } = useReports();
+  const { role } = useAuth();
+  const navigate = useNavigate();
 
   if (isLoading) {
     return (
