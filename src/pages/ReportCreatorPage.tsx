@@ -77,6 +77,25 @@ export default function ReportCreatorPage() {
     setActiveSlide(Math.min(activeSlide, slides.length - 2));
   };
 
+  const updateSlide = useCallback((index: number, updater: (s: SlideData) => SlideData) => {
+    setSlides((prev) => prev.map((s, i) => (i === index ? updater(s) : s)));
+  }, []);
+
+  const makeHandlers = useCallback((index: number): SlideUpdateHandler => ({
+    disabled: false,
+    onTitleChange: (title) => updateSlide(index, (s) => ({ ...s, title })),
+    onBulletChange: (bi, value) =>
+      updateSlide(index, (s) => ({
+        ...s,
+        bullets: (s.bullets || []).map((b, i) => (i === bi ? value : b)),
+      })),
+    onStatChange: (key, value) =>
+      updateSlide(index, (s) => ({
+        ...s,
+        stats: { ...(s.stats || {}), [key]: value },
+      })),
+  }), [updateSlide]);
+
   const generateWithAI = async () => {
     if (selectedCategories.length === 0) {
       toast.error("Select at least one category");
