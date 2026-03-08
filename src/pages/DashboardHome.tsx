@@ -1,6 +1,6 @@
 import { StatCard } from "@/components/dashboard/StatCard";
 import { TaskCard } from "@/components/dashboard/TaskCard";
-import { useRole } from "@/contexts/RoleContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { useTasks } from "@/hooks/useTasks";
 import { useReports } from "@/hooks/useReports";
 import { CheckCircle2, Clock, AlertTriangle, ListTodo, Palette, Code2, Shield, Search } from "lucide-react";
