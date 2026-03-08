@@ -10,6 +10,7 @@ import { SlideData, SlideRenderer } from "@/components/reports/SlideTemplates";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { ExportPDFButton } from "@/components/reports/ExportPDF";
 import {
   Plus, Sparkles, Save, Presentation, ArrowLeft, ChevronLeft, ChevronRight,
   Type, ListChecks, BarChart3, Clock, Activity
@@ -211,6 +212,7 @@ export default function ReportCreatorPage() {
           className="max-w-xs font-semibold"
         />
         <div className="flex items-center gap-2 ml-auto">
+          <ExportPDFButton slides={slides} reportTitle={reportTitle} />
           <Button variant="outline" size="sm" onClick={handlePresent} disabled={slides.length === 0}>
             <Presentation className="h-4 w-4 mr-1" /> Present
           </Button>
