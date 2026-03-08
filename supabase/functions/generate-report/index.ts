@@ -49,12 +49,16 @@ Selected categories: ${(categories || []).join(", ")}
 Current tasks:
 ${taskContext || "No tasks found."}
 
+${prompt ? `\nCustom Instructions: ${prompt}\n` : ""}
+
 Generate 5-7 slides for a professional progress report presentation. Include:
 1. A title slide
 2. Task summary slides showing current tasks and their status
 3. Category breakdown with statistics
 4. Key metrics (total, completed, in-progress, overdue counts)
 5. A timeline or next steps slide
+
+${prompt ? "IMPORTANT: Follow the custom instructions above when structuring the report. Adapt the content, length, focus, and metrics according to the specific requirements provided." : ""}
 
 Use the generate_slides tool to return structured slide data.`;
 
