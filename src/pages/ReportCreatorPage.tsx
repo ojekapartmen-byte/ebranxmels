@@ -59,6 +59,7 @@ export default function ReportCreatorPage() {
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [presenting, setPresenting] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState("");
 
   const toggleCategory = (cat: string) => {
     setSelectedCategories((prev) =>
