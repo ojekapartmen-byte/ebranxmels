@@ -14,7 +14,7 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    const { categories, reportTitle } = await req.json();
+    const { categories, reportTitle, prompt } = await req.json();
 
     const authHeader = req.headers.get("Authorization");
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -49,12 +49,16 @@ Selected categories: ${(categories || []).join(", ")}
 Current tasks:
 ${taskContext || "No tasks found."}
 
+${prompt ? `\nCustom Instructions: ${prompt}\n` : ""}
+
 Generate 5-7 slides for a professional progress report presentation. Include:
 1. A title slide
 2. Task summary slides showing current tasks and their status
 3. Category breakdown with statistics
 4. Key metrics (total, completed, in-progress, overdue counts)
 5. A timeline or next steps slide
+
+${prompt ? "IMPORTANT: Follow the custom instructions above when structuring the report. Adapt the content, length, focus, and metrics according to the specific requirements provided." : ""}
 
 Use the generate_slides tool to return structured slide data.`;
 
@@ -68,7 +72,7 @@ Use the generate_slides tool to return structured slide data.`;
         model: "google/gemini-3-flash-preview",
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: `Generate a presentation report for the ${(categories || []).join(" and ")} tasks. Title: "${reportTitle}"` },
+          { role: "user", content: `Generate a presentation report for the ${(categories || []).join(" and ")} tasks. Title: "${reportTitle}"${prompt ? `. Custom instructions: ${prompt}` : ""}` },
         ],
         tools: [
           {

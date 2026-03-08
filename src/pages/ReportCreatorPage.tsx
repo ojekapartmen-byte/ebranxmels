@@ -4,6 +4,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
 import { SlideCanvas } from "@/components/reports/SlideCanvas";
 import { SlideThumbList } from "@/components/reports/SlideThumbList";
 import { SlideData, SlideRenderer, SlideUpdateHandler } from "@/components/reports/SlideTemplates";
@@ -58,6 +59,7 @@ export default function ReportCreatorPage() {
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [presenting, setPresenting] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState("");
 
   const toggleCategory = (cat: string) => {
     setSelectedCategories((prev) =>
@@ -111,7 +113,7 @@ export default function ReportCreatorPage() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           },
-          body: JSON.stringify({ categories: selectedCategories, reportTitle }),
+          body: JSON.stringify({ categories: selectedCategories, reportTitle, prompt: aiPrompt }),
         }
       );
 
@@ -285,13 +287,31 @@ export default function ReportCreatorPage() {
 
         <TabsContent value="ai" className="flex-1 flex flex-col min-h-0 mt-3">
           <div className="mb-3">
-            <Button onClick={generateWithAI} disabled={generating}>
-              <Sparkles className="h-4 w-4 mr-1" />
-              {generating ? "Generating…" : "Generate Report with AI"}
-            </Button>
-            <p className="text-xs text-muted-foreground mt-1">
-              AI will analyze your tasks in the selected categories and create a full slide deck.
-            </p>
+            <div className="space-y-3">
+              <div>
+                <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                  Custom Instructions (Optional)
+                </label>
+                <Textarea
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                  placeholder="e.g., Focus only on overdue tasks, create exactly 3 slides, emphasize security concerns..."
+                  className="min-h-[80px]"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Provide specific instructions to guide how the AI should structure your report.
+                </p>
+              </div>
+              <div>
+                <Button onClick={generateWithAI} disabled={generating}>
+                  <Sparkles className="h-4 w-4 mr-1" />
+                  {generating ? "Generating…" : "Generate Report with AI"}
+                </Button>
+                <p className="text-xs text-muted-foreground mt-1">
+                  AI will analyze your tasks in the selected categories and create a full slide deck.
+                </p>
+              </div>
+            </div>
           </div>
           <SlideEditor
             slides={slides}
