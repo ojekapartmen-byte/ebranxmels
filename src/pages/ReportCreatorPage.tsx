@@ -279,6 +279,7 @@ export default function ReportCreatorPage() {
             activeSlide={activeSlide}
             onSelect={setActiveSlide}
             onRemove={removeSlide}
+            makeHandlers={makeHandlers}
           />
         </TabsContent>
 
