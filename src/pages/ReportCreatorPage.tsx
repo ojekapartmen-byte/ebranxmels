@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SlideCanvas } from "@/components/reports/SlideCanvas";
 import { SlideThumbList } from "@/components/reports/SlideThumbList";
-import { SlideData, SlideRenderer } from "@/components/reports/SlideTemplates";
+import { SlideData, SlideRenderer, SlideUpdateHandler } from "@/components/reports/SlideTemplates";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
