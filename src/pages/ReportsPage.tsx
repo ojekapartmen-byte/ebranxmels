@@ -1,5 +1,8 @@
 import { useReports } from "@/hooks/useReports";
-import { FileText, Download, Eye } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { FileText, Download, Eye, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 
 const categoryBadge: Record<string, string> = {
