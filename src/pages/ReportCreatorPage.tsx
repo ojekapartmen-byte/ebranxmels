@@ -113,7 +113,7 @@ export default function ReportCreatorPage() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
           },
-          body: JSON.stringify({ categories: selectedCategories, reportTitle }),
+          body: JSON.stringify({ categories: selectedCategories, reportTitle, prompt: aiPrompt }),
         }
       );
 
