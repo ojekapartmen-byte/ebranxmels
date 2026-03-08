@@ -7,7 +7,7 @@ import { Plus } from "lucide-react";
 const statuses: TaskStatus[] = ["todo", "in-progress", "review", "done"];
 
 export default function KanbanPage() {
-  const { role } = useRole();
+  const { role } = useAuth();
   const { data: tasks = [], isLoading } = useTasks();
 
   if (isLoading) {

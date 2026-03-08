@@ -7,7 +7,7 @@ import { CheckCircle2, Clock, AlertTriangle, ListTodo, Palette, Code2, Shield, S
 import { motion } from "framer-motion";
 
 export default function DashboardHome() {
-  const { role } = useRole();
+  const { role } = useAuth();
   const { data: tasks = [], isLoading: tasksLoading } = useTasks();
   const { data: reports = [], isLoading: reportsLoading } = useReports();
 
