@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { firecrawlApi, analyticsApi } from "@/lib/api/firecrawl";
+import { firecrawlApi, analyticsApi, searchConsoleApi } from "@/lib/api/firecrawl";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ import {
   ExternalLink,
   Loader2,
   LinkIcon,
+  TrendingUp,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import {
@@ -32,6 +33,14 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 type TrackedWebsite = {
   id: string;
@@ -39,6 +48,7 @@ type TrackedWebsite = {
   url: string;
   name: string;
   ga_property_id: string | null;
+  gsc_site_url: string | null;
   created_at: string;
 };
 
@@ -50,6 +60,7 @@ export default function WebAnalyticsPage() {
   const [newUrl, setNewUrl] = useState("");
   const [newName, setNewName] = useState("");
   const [newGaId, setNewGaId] = useState("");
+  const [newGscUrl, setNewGscUrl] = useState("");
 
   const [activeTab, setActiveTab] = useState<string>("websites");
   const [selectedSite, setSelectedSite] = useState<TrackedWebsite | null>(null);
@@ -58,6 +69,7 @@ export default function WebAnalyticsPage() {
   const [mapResult, setMapResult] = useState<any>(null);
   const [crawlResult, setCrawlResult] = useState<any>(null);
   const [gaResult, setGaResult] = useState<any>(null);
+  const [gscResult, setGscResult] = useState<any>(null);
 
   const { data: websites = [], isLoading } = useQuery({
     queryKey: ["tracked_websites"],
@@ -79,6 +91,7 @@ export default function WebAnalyticsPage() {
         url: newUrl,
         name: newName || new URL(newUrl.startsWith("http") ? newUrl : `https://${newUrl}`).hostname,
         ga_property_id: newGaId || null,
+        gsc_site_url: newGscUrl || null,
       } as any);
       if (error) throw error;
     },
@@ -87,6 +100,7 @@ export default function WebAnalyticsPage() {
       setNewUrl("");
       setNewName("");
       setNewGaId("");
+      setNewGscUrl("");
       toast({ title: "Website added" });
     },
     onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
@@ -172,6 +186,26 @@ export default function WebAnalyticsPage() {
     }
   };
 
+  const handleGsc = async (site: TrackedWebsite) => {
+    if (!site.gsc_site_url) {
+      toast({ title: "No GSC Site URL", description: "Add a Search Console site URL to this website first.", variant: "destructive" });
+      return;
+    }
+    setSelectedSite(site);
+    setActionLoading("gsc");
+    setActiveTab("search-console");
+    setGscResult(null);
+    try {
+      const res = await searchConsoleApi.getPerformance(site.gsc_site_url);
+      setGscResult(res);
+      if (!res.success) toast({ title: "GSC fetch failed", description: res.error, variant: "destructive" });
+    } catch (e: any) {
+      toast({ title: "Error", description: e.message, variant: "destructive" });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const parseGaChartData = () => {
     if (!gaResult?.data?.rows) return [];
     return gaResult.data.rows.map((row: any) => {
@@ -192,7 +226,7 @@ export default function WebAnalyticsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-foreground">Web Analytics</h1>
-        <p className="text-muted-foreground">Crawl websites & view traffic data</p>
+        <p className="text-muted-foreground">Crawl websites, view traffic & search console data</p>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -200,6 +234,7 @@ export default function WebAnalyticsPage() {
           <TabsTrigger value="websites">Websites</TabsTrigger>
           <TabsTrigger value="results">Crawl Results</TabsTrigger>
           <TabsTrigger value="traffic">Traffic</TabsTrigger>
+          <TabsTrigger value="search-console">Search Console</TabsTrigger>
         </TabsList>
 
         {/* ---- WEBSITES TAB ---- */}
@@ -211,10 +246,11 @@ export default function WebAnalyticsPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-3 sm:grid-cols-4">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <Input placeholder="https://example.com" value={newUrl} onChange={(e) => setNewUrl(e.target.value)} />
                 <Input placeholder="Name (optional)" value={newName} onChange={(e) => setNewName(e.target.value)} />
-                <Input placeholder="GA4 Property ID (optional)" value={newGaId} onChange={(e) => setNewGaId(e.target.value)} />
+                <Input placeholder="GA4 Property ID" value={newGaId} onChange={(e) => setNewGaId(e.target.value)} />
+                <Input placeholder="GSC Site URL (sc-domain:example.com)" value={newGscUrl} onChange={(e) => setNewGscUrl(e.target.value)} />
                 <Button onClick={() => addWebsite.mutate()} disabled={!newUrl || addWebsite.isPending}>
                   {addWebsite.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add"}
                 </Button>
@@ -240,9 +276,14 @@ export default function WebAnalyticsPage() {
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
-                    {site.ga_property_id && (
-                      <Badge variant="secondary" className="w-fit text-xs">GA: {site.ga_property_id}</Badge>
-                    )}
+                    <div className="flex flex-wrap gap-1">
+                      {site.ga_property_id && (
+                        <Badge variant="secondary" className="text-xs">GA: {site.ga_property_id}</Badge>
+                      )}
+                      {site.gsc_site_url && (
+                        <Badge variant="outline" className="text-xs">GSC: {site.gsc_site_url}</Badge>
+                      )}
+                    </div>
                   </CardHeader>
                   <CardContent className="mt-auto flex flex-wrap gap-2">
                     <Button size="sm" variant="outline" onClick={() => handleScrape(site)} disabled={!!actionLoading}>
@@ -257,6 +298,9 @@ export default function WebAnalyticsPage() {
                     <Button size="sm" variant="outline" onClick={() => handleTraffic(site)} disabled={!!actionLoading || !site.ga_property_id}>
                       <BarChart3 className="mr-1 h-3 w-3" /> Traffic
                     </Button>
+                    <Button size="sm" variant="outline" onClick={() => handleGsc(site)} disabled={!!actionLoading || !site.gsc_site_url}>
+                      <TrendingUp className="mr-1 h-3 w-3" /> GSC
+                    </Button>
                   </CardContent>
                 </Card>
               ))}
@@ -266,7 +310,7 @@ export default function WebAnalyticsPage() {
 
         {/* ---- RESULTS TAB ---- */}
         <TabsContent value="results" className="space-y-4">
-          {actionLoading && (
+          {actionLoading && ["scrape", "map", "crawl"].includes(actionLoading) && (
             <div className="flex items-center gap-2 text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" />
               {actionLoading === "scrape" && "Scraping..."}
@@ -281,7 +325,6 @@ export default function WebAnalyticsPage() {
             </Badge>
           )}
 
-          {/* Scrape result */}
           {scrapeContent && (
             <Card>
               <CardHeader><CardTitle className="text-base">Scrape Content</CardTitle></CardHeader>
@@ -310,7 +353,6 @@ export default function WebAnalyticsPage() {
             </Card>
           )}
 
-          {/* Map result */}
           {links.length > 0 && (
             <Card>
               <CardHeader>
@@ -331,7 +373,6 @@ export default function WebAnalyticsPage() {
             </Card>
           )}
 
-          {/* Crawl result */}
           {crawlResult && (crawlResult.data || crawlResult.status) && (
             <Card>
               <CardHeader>
@@ -414,6 +455,143 @@ export default function WebAnalyticsPage() {
           ) : !actionLoading ? (
             <Card className="py-12 text-center text-muted-foreground">
               Select a website with a GA4 property ID and click "Traffic" to view data.
+            </Card>
+          ) : null}
+        </TabsContent>
+
+        {/* ---- SEARCH CONSOLE TAB ---- */}
+        <TabsContent value="search-console" className="space-y-4">
+          {actionLoading === "gsc" && (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Fetching Search Console data...
+            </div>
+          )}
+
+          {gscResult?.success && gscResult.data ? (
+            <>
+              {/* Summary cards */}
+              <div className="grid gap-3 sm:grid-cols-4">
+                <Card>
+                  <CardHeader className="pb-1"><CardDescription className="text-xs">Total Clicks</CardDescription></CardHeader>
+                  <CardContent><p className="text-2xl font-bold text-foreground">{gscResult.data.totals.clicks.toLocaleString()}</p></CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="pb-1"><CardDescription className="text-xs">Total Impressions</CardDescription></CardHeader>
+                  <CardContent><p className="text-2xl font-bold text-foreground">{gscResult.data.totals.impressions.toLocaleString()}</p></CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="pb-1"><CardDescription className="text-xs">Average CTR</CardDescription></CardHeader>
+                  <CardContent><p className="text-2xl font-bold text-foreground">{(gscResult.data.totals.ctr * 100).toFixed(2)}%</p></CardContent>
+                </Card>
+                <Card>
+                  <CardHeader className="pb-1"><CardDescription className="text-xs">Average Position</CardDescription></CardHeader>
+                  <CardContent><p className="text-2xl font-bold text-foreground">{gscResult.data.totals.position.toFixed(1)}</p></CardContent>
+                </Card>
+              </div>
+
+              {/* Chart */}
+              {gscResult.data.dates.length > 0 && (
+                <Card>
+                  <CardHeader><CardTitle className="text-base">Search Performance Over Time</CardTitle></CardHeader>
+                  <CardContent className="h-72">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={gscResult.data.dates.map((r: any) => ({
+                        date: r.keys[0],
+                        clicks: r.clicks,
+                        impressions: r.impressions,
+                      }))}>
+                        <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                        <XAxis dataKey="date" className="text-xs" tick={{ fill: "hsl(var(--muted-foreground))" }} />
+                        <YAxis className="text-xs" tick={{ fill: "hsl(var(--muted-foreground))" }} />
+                        <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }} />
+                        <Line type="monotone" dataKey="clicks" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+                        <Line type="monotone" dataKey="impressions" stroke="hsl(var(--chart-2))" strokeWidth={2} dot={false} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Top Queries */}
+              {gscResult.data.queries.length > 0 && (
+                <Card>
+                  <CardHeader><CardTitle className="text-base">Top Queries</CardTitle></CardHeader>
+                  <CardContent>
+                    <ScrollArea className="h-80">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Query</TableHead>
+                            <TableHead className="text-right">Clicks</TableHead>
+                            <TableHead className="text-right">Impressions</TableHead>
+                            <TableHead className="text-right">CTR</TableHead>
+                            <TableHead className="text-right">Position</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {gscResult.data.queries.map((row: any, i: number) => (
+                            <TableRow key={i}>
+                              <TableCell className="font-medium text-sm">{row.keys[0]}</TableCell>
+                              <TableCell className="text-right">{row.clicks}</TableCell>
+                              <TableCell className="text-right">{row.impressions}</TableCell>
+                              <TableCell className="text-right">{(row.ctr * 100).toFixed(2)}%</TableCell>
+                              <TableCell className="text-right">{row.position.toFixed(1)}</TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </ScrollArea>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Top Pages */}
+              {gscResult.data.pages.length > 0 && (
+                <Card>
+                  <CardHeader><CardTitle className="text-base">Top Pages</CardTitle></CardHeader>
+                  <CardContent>
+                    <ScrollArea className="h-80">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Page</TableHead>
+                            <TableHead className="text-right">Clicks</TableHead>
+                            <TableHead className="text-right">Impressions</TableHead>
+                            <TableHead className="text-right">CTR</TableHead>
+                            <TableHead className="text-right">Position</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {gscResult.data.pages.map((row: any, i: number) => (
+                            <TableRow key={i}>
+                              <TableCell className="font-medium text-xs max-w-[300px] truncate">
+                                <a href={row.keys[0]} target="_blank" rel="noopener noreferrer" className="hover:text-primary">
+                                  {row.keys[0]}
+                                </a>
+                              </TableCell>
+                              <TableCell className="text-right">{row.clicks}</TableCell>
+                              <TableCell className="text-right">{row.impressions}</TableCell>
+                              <TableCell className="text-right">{(row.ctr * 100).toFixed(2)}%</TableCell>
+                              <TableCell className="text-right">{row.position.toFixed(1)}</TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </ScrollArea>
+                  </CardContent>
+                </Card>
+              )}
+            </>
+          ) : gscResult && !gscResult.success ? (
+            <Card className="py-12 text-center">
+              <p className="text-destructive font-medium">Error: {gscResult.error}</p>
+              <p className="text-xs text-muted-foreground mt-2">
+                Make sure GOOGLE_SEARCH_CONSOLE_CREDENTIALS (or GOOGLE_ANALYTICS_CREDENTIALS) is configured and the service account has access to the Search Console property.
+              </p>
+            </Card>
+          ) : !actionLoading ? (
+            <Card className="py-12 text-center text-muted-foreground">
+              Select a website with a GSC site URL and click "GSC" to view search performance data.
             </Card>
           ) : null}
         </TabsContent>
