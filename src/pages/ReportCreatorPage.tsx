@@ -406,37 +406,59 @@ function SlideEditor({
   makeHandlers: (index: number) => SlideUpdateHandler;
 }) {
   return (
-    <div className="flex flex-1 min-h-0 gap-3">
-      {/* Thumbnails sidebar */}
-      <div className="hidden md:block w-[180px] shrink-0 border border-border rounded-xl bg-card overflow-y-auto">
+    <div className="flex flex-col md:flex-row flex-1 min-h-0 gap-3">
+      {/* Thumbnails - horizontal scroll on mobile, vertical sidebar on desktop */}
+      <div className="md:hidden w-full shrink-0">
+        <div className="flex gap-2 overflow-x-auto pb-2 px-1 snap-x snap-mandatory">
+          {slides.map((slide, i) => (
+            <button
+              key={i}
+              onClick={() => onSelect(i)}
+              className={`relative shrink-0 w-24 aspect-video rounded-lg overflow-hidden border-2 transition-all snap-start ${
+                i === activeSlide ? "border-primary shadow-md" : "border-border"
+              }`}
+            >
+              <div className="absolute inset-0" style={{ transform: "scale(0.05)", transformOrigin: "top left", width: 1920, height: 1080 }}>
+                <SlideRenderer slide={slide} />
+              </div>
+              <div className="absolute bottom-0.5 left-0.5 bg-foreground/80 text-background text-[8px] font-mono px-1 py-0.5 rounded">
+                {i + 1}
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Thumbnails sidebar - desktop */}
+      <div className="hidden md:block w-[160px] lg:w-[180px] shrink-0 border border-border rounded-xl bg-card overflow-y-auto">
         <SlideThumbList slides={slides} activeIndex={activeSlide} onSelect={onSelect} />
       </div>
 
       {/* Main canvas */}
-      <div className="flex-1 relative rounded-xl border border-border bg-muted overflow-hidden">
+      <div className="flex-1 relative rounded-xl border border-border bg-muted overflow-hidden min-h-[240px] md:min-h-0" style={{ aspectRatio: "16/9" }}>
         {slides.length > 0 ? (
           <>
             <SlideCanvas>
               <SlideRenderer slide={slides[activeSlide]} handlers={makeHandlers(activeSlide)} />
             </SlideCanvas>
             {/* Nav overlay */}
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-card/90 backdrop-blur-sm rounded-full px-4 py-2 border border-border shadow-sm">
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onSelect(Math.max(activeSlide - 1, 0))} disabled={activeSlide === 0}>
-                <ChevronLeft className="h-4 w-4" />
+            <div className="absolute bottom-2 md:bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 md:gap-3 bg-card/90 backdrop-blur-sm rounded-full px-3 md:px-4 py-1.5 md:py-2 border border-border shadow-sm">
+              <Button variant="ghost" size="icon" className="h-6 w-6 md:h-7 md:w-7" onClick={() => onSelect(Math.max(activeSlide - 1, 0))} disabled={activeSlide === 0}>
+                <ChevronLeft className="h-3.5 w-3.5 md:h-4 md:w-4" />
               </Button>
-              <span className="text-xs font-mono text-muted-foreground">{activeSlide + 1}/{slides.length}</span>
-              <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onSelect(Math.min(activeSlide + 1, slides.length - 1))} disabled={activeSlide === slides.length - 1}>
-                <ChevronRight className="h-4 w-4" />
+              <span className="text-[10px] md:text-xs font-mono text-muted-foreground">{activeSlide + 1}/{slides.length}</span>
+              <Button variant="ghost" size="icon" className="h-6 w-6 md:h-7 md:w-7" onClick={() => onSelect(Math.min(activeSlide + 1, slides.length - 1))} disabled={activeSlide === slides.length - 1}>
+                <ChevronRight className="h-3.5 w-3.5 md:h-4 md:w-4" />
               </Button>
               {slides.length > 1 && (
-                <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => onRemove(activeSlide)}>
+                <Button variant="ghost" size="icon" className="h-6 w-6 md:h-7 md:w-7 text-destructive" onClick={() => onRemove(activeSlide)}>
                   ✕
                 </Button>
               )}
             </div>
           </>
         ) : (
-          <div className="flex items-center justify-center h-full text-muted-foreground">
+          <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
             Add a slide to get started
           </div>
         )}
