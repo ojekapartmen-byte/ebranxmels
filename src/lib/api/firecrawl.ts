@@ -41,3 +41,13 @@ export const analyticsApi = {
     return data;
   },
 };
+
+export const searchConsoleApi = {
+  async getPerformance(siteUrl: string, startDate?: string, endDate?: string): Promise<FirecrawlResponse> {
+    const { data, error } = await supabase.functions.invoke('google-search-console', {
+      body: { siteUrl, startDate, endDate },
+    });
+    if (error) return { success: false, error: error.message };
+    return data;
+  },
+};
