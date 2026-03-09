@@ -180,21 +180,41 @@ export default function ReportCreatorPage() {
     }
     setSaving(true);
     try {
-      const { data: report, error: reportError } = await supabase
-        .from("reports")
-        .insert({
-          title: reportTitle,
-          category: selectedCategories[0] as any || "development",
-          status: "draft" as const,
-          summary: `${slides.length} slides covering ${selectedCategories.join(", ")}`,
-        })
-        .select("id")
-        .single();
+      let targetId = reportId;
 
-      if (reportError) throw reportError;
+      if (isEditMode && targetId) {
+        // Update existing report
+        const { error: reportError } = await supabase
+          .from("reports")
+          .update({
+            title: reportTitle,
+            category: selectedCategories[0] as any || "development",
+            summary: `${slides.length} slides covering ${selectedCategories.join(", ")}`,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", targetId);
+        if (reportError) throw reportError;
+
+        // Delete old slides and re-insert
+        await supabase.from("report_slides").delete().eq("report_id", targetId);
+      } else {
+        // Create new report
+        const { data: report, error: reportError } = await supabase
+          .from("reports")
+          .insert({
+            title: reportTitle,
+            category: selectedCategories[0] as any || "development",
+            status: "draft" as const,
+            summary: `${slides.length} slides covering ${selectedCategories.join(", ")}`,
+          })
+          .select("id")
+          .single();
+        if (reportError) throw reportError;
+        targetId = report.id;
+      }
 
       const slideRows = slides.map((s, i) => ({
-        report_id: report.id,
+        report_id: targetId!,
         slide_index: i,
         slide_type: s.type,
         title: s.title,
@@ -207,7 +227,7 @@ export default function ReportCreatorPage() {
 
       if (slidesError) throw slidesError;
 
-      toast.success("Report saved!");
+      toast.success(isEditMode ? "Report updated!" : "Report saved!");
       navigate("/reports");
     } catch (e: any) {
       toast.error(e.message || "Failed to save report");
