@@ -89,6 +89,7 @@ export default function ReportCreatorPage() {
               title: row.title,
               bullets: content.bullets || undefined,
               stats: content.stats || undefined,
+              imageUrl: content.imageUrl || undefined,
             } as SlideData;
           });
           setSlides(parsed);
