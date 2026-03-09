@@ -45,6 +45,8 @@ const defaultSlide = (type: SlideData["type"]): SlideData => {
       return { type: "timeline", title: "Project Timeline", bullets: ["Planning", "Design", "Development", "Testing", "Launch"] };
     case "metrics":
       return { type: "metrics", title: "Key Metrics", stats: { "Total Tasks": 24, "Completed": 16, "In Progress": 5, "Overdue": 3 } };
+    case "image":
+      return { type: "image", title: "Image Slide", imageUrl: "" };
   }
 };
 
