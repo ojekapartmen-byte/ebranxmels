@@ -428,7 +428,7 @@ function SlideEditor({
   activeSlide: number;
   onSelect: (i: number) => void;
   onRemove: (i: number) => void;
-  makeHandlers: (index: number) => SlideUpdateHandler;
+  makeHandlers: (index: number) => ImageSlideHandlers;
 }) {
   return (
     <div className="flex flex-col md:flex-row flex-1 min-h-0 gap-3">
