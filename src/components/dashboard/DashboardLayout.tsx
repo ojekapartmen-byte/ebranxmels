@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Bot, LogOut } from "lucide-react";
 import { useState } from "react";
 import { AIChatPanel } from "./AIChatPanel";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function DashboardLayout({ children }: { children: ReactNode }) {
   const { role, user, signOut } = useAuth();
@@ -25,6 +26,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <ThemeToggle />
               <span className="hidden sm:inline text-xs text-muted-foreground truncate max-w-[150px]">
                 {user?.email}
               </span>
