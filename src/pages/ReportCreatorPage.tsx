@@ -338,11 +338,11 @@ export default function ReportCreatorPage() {
 
         <TabsContent value="manual" className="flex-1 flex flex-col min-h-0 mt-3">
           {/* Add slide buttons */}
-          <div className="flex flex-wrap gap-2 mb-3">
+          <div className="flex flex-wrap gap-1.5 md:gap-2 mb-3">
             {SLIDE_TYPES.map((st) => (
-              <Button key={st.type} variant="outline" size="sm" onClick={() => addSlide(st.type)}>
+              <Button key={st.type} variant="outline" size="sm" className="text-xs md:text-sm h-8 md:h-9 px-2 md:px-3" onClick={() => addSlide(st.type)}>
                 {st.icon}
-                <span className="ml-1">{st.label}</span>
+                <span className="ml-1 hidden sm:inline">{st.label}</span>
               </Button>
             ))}
           </div>
