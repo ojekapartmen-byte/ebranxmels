@@ -304,8 +304,8 @@ export default function ReportCreatorPage() {
             <Presentation className="h-4 w-4 mr-1" /> Present
           </Button>
           {role === "admin" && (
-            <Button size="sm" onClick={saveReport} disabled={saving || slides.length === 0}>
-              <Save className="h-4 w-4 mr-1" /> {saving ? "Saving…" : "Save"}
+          <Button size="sm" onClick={saveReport} disabled={saving || slides.length === 0}>
+              <Save className="h-4 w-4 mr-1" /> {saving ? "Saving…" : isEditMode ? "Update" : "Save"}
             </Button>
           )}
         </div>
