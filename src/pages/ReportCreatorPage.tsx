@@ -245,7 +245,7 @@ export default function ReportCreatorPage() {
         slide_index: i,
         slide_type: s.type,
         title: s.title,
-        content: { bullets: s.bullets || [], stats: s.stats || {} },
+        content: { bullets: s.bullets || [], stats: s.stats || {}, imageUrl: s.imageUrl || "" },
       }));
 
       const { error: slidesError } = await supabase
