@@ -2,6 +2,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
+export interface CommentAttachment {
+  name: string;
+  url: string;
+  type: string;
+  size: number;
+}
+
 export interface TaskComment {
   id: string;
   taskId: string;
@@ -10,6 +17,7 @@ export interface TaskComment {
   createdAt: string;
   authorName: string;
   authorRole: "admin" | "client";
+  attachments: CommentAttachment[];
 }
 
 export function useTaskComments(taskId: string | null) {
@@ -17,7 +25,6 @@ export function useTaskComments(taskId: string | null) {
     queryKey: ["task-comments", taskId],
     enabled: !!taskId,
     queryFn: async (): Promise<TaskComment[]> => {
-      // Fetch comments
       const { data: comments, error } = await supabase
         .from("task_comments")
         .select("*")
@@ -27,14 +34,12 @@ export function useTaskComments(taskId: string | null) {
       if (error) throw error;
       if (!comments || comments.length === 0) return [];
 
-      // Fetch profiles for authors
       const userIds = [...new Set(comments.map((c) => c.user_id))];
       const { data: profiles } = await supabase
         .from("profiles")
         .select("id, full_name")
         .in("id", userIds);
 
-      // Fetch roles for authors
       const { data: roles } = await supabase
         .from("user_roles")
         .select("user_id, role")
@@ -51,6 +56,7 @@ export function useTaskComments(taskId: string | null) {
         createdAt: c.created_at,
         authorName: profileMap.get(c.user_id) || "User",
         authorRole: (roleMap.get(c.user_id) as "admin" | "client") || "client",
+        attachments: (c.attachments as CommentAttachment[] | null) ?? [],
       }));
     },
   });
@@ -61,12 +67,21 @@ export function useAddComment() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async ({ taskId, content }: { taskId: string; content: string }) => {
+    mutationFn: async ({
+      taskId,
+      content,
+      attachments = [],
+    }: {
+      taskId: string;
+      content: string;
+      attachments?: CommentAttachment[];
+    }) => {
       if (!user) throw new Error("Not authenticated");
       const { error } = await supabase.from("task_comments").insert({
         task_id: taskId,
         user_id: user.id,
         content,
+        attachments: attachments as unknown as Record<string, unknown>,
       });
       if (error) throw error;
     },
@@ -87,6 +102,35 @@ export function useDeleteComment() {
     },
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["task-comments", variables.taskId] });
+    },
+  });
+}
+
+export function useUploadCommentFile() {
+  const { user } = useAuth();
+
+  return useMutation({
+    mutationFn: async (file: File): Promise<CommentAttachment> => {
+      if (!user) throw new Error("Not authenticated");
+      const fileExt = file.name.split(".").pop();
+      const uniqueName = `${crypto.randomUUID()}.${fileExt}`;
+      const path = `comment-attachments/${user.id}/${uniqueName}`;
+
+      const { error } = await supabase.storage
+        .from("task-files")
+        .upload(path, file, { upsert: false });
+      if (error) throw error;
+
+      const { data: urlData } = supabase.storage
+        .from("task-files")
+        .getPublicUrl(path);
+
+      return {
+        name: file.name,
+        url: urlData.publicUrl,
+        type: file.type,
+        size: file.size,
+      };
     },
   });
 }
