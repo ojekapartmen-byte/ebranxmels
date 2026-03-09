@@ -9,6 +9,7 @@ import {
   Search,
   Settings,
   Globe,
+  BookOpen,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
