@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Task } from "@/types/dashboard";
+import { Task, TaskAttachment } from "@/types/dashboard";
 import { toast } from "@/hooks/use-toast";
 
 type TaskInput = {
@@ -12,6 +12,9 @@ type TaskInput = {
   assignee: string;
   dueDate: string;
   tags: string[];
+  linkUrl?: string;
+  coverImageUrl?: string;
+  attachments?: TaskAttachment[];
 };
 
 export function useCreateTask() {
@@ -29,6 +32,9 @@ export function useCreateTask() {
         due_date: input.dueDate || null,
         tags: input.tags,
         created_by: user?.id,
+        link_url: input.linkUrl || null,
+        cover_image_url: input.coverImageUrl || null,
+        attachments: input.attachments || [],
       }).select().single();
       if (error) throw error;
       return data;
@@ -56,6 +62,9 @@ export function useUpdateTask() {
         assignee: input.assignee,
         due_date: input.dueDate || null,
         tags: input.tags,
+        link_url: input.linkUrl || null,
+        cover_image_url: input.coverImageUrl || null,
+        attachments: input.attachments || [],
         updated_at: new Date().toISOString(),
       }).eq("id", id).select().single();
       if (error) throw error;
@@ -105,4 +114,30 @@ export function useDeleteTask() {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     },
   });
+}
+
+// Upload a file to task-files bucket and return public URL
+export async function uploadTaskFile(file: File, taskId: string): Promise<TaskAttachment> {
+  const ext = file.name.split(".").pop();
+  const path = `${taskId}/${Date.now()}-${file.name}`;
+  const { error } = await supabase.storage.from("task-files").upload(path, file, { upsert: false });
+  if (error) throw error;
+  const { data: { publicUrl } } = supabase.storage.from("task-files").getPublicUrl(path);
+  return {
+    name: file.name,
+    url: publicUrl,
+    size: file.size,
+    type: file.type,
+    uploadedAt: new Date().toISOString(),
+  };
+}
+
+// Upload a cover image to task-covers bucket and return public URL
+export async function uploadTaskCover(file: File, taskId: string): Promise<string> {
+  const ext = file.name.split(".").pop();
+  const path = `${taskId}/cover-${Date.now()}.${ext}`;
+  const { error } = await supabase.storage.from("task-covers").upload(path, file, { upsert: true });
+  if (error) throw error;
+  const { data: { publicUrl } } = supabase.storage.from("task-covers").getPublicUrl(path);
+  return publicUrl;
 }
