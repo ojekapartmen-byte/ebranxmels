@@ -19,6 +19,7 @@ import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import NotFound from "./pages/NotFound";
 import SettingsPage from "./pages/SettingsPage";
+import WebAnalyticsPage from "./pages/WebAnalyticsPage";
 
 const queryClient = new QueryClient();
 
