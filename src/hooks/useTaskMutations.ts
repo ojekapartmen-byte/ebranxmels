@@ -34,7 +34,7 @@ export function useCreateTask() {
         created_by: user?.id,
         link_url: input.linkUrl || null,
         cover_image_url: input.coverImageUrl || null,
-        attachments: input.attachments || [],
+        attachments: (input.attachments || []) as unknown as import("@/integrations/supabase/types").Json,
       }).select().single();
       if (error) throw error;
       return data;
