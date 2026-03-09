@@ -56,7 +56,7 @@ export function useTaskComments(taskId: string | null) {
         createdAt: c.created_at,
         authorName: profileMap.get(c.user_id) || "User",
         authorRole: (roleMap.get(c.user_id) as "admin" | "client") || "client",
-        attachments: (c.attachments as CommentAttachment[] | null) ?? [],
+        attachments: (c.attachments as unknown as CommentAttachment[] | null) ?? [],
       }));
     },
   });
