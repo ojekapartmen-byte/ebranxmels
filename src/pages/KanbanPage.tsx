@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { KanbanColumn } from "@/components/dashboard/KanbanColumn";
 import { TaskFormDialog, TaskFormValues } from "@/components/dashboard/TaskFormDialog";
+import { TaskDetailDialog } from "@/components/dashboard/TaskDetailDialog";
 import { useTasks } from "@/hooks/useTasks";
 import { useCreateTask, useUpdateTask, useDeleteTask } from "@/hooks/useTaskMutations";
 import { Task, TaskStatus } from "@/types/dashboard";
@@ -31,6 +32,7 @@ export default function KanbanPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
+  const [viewingTask, setViewingTask] = useState<Task | null>(null);
 
   const handleOpenCreate = () => {
     setEditingTask(null);
@@ -119,6 +121,7 @@ export default function KanbanPage() {
             index={i}
             onEditTask={handleEdit}
             onDeleteTask={handleDelete}
+            onViewTask={setViewingTask}
             canEdit={isAdmin}
           />
         ))}
@@ -131,6 +134,13 @@ export default function KanbanPage() {
         onSubmit={handleSubmit}
         task={editingTask}
         isLoading={createTask.isPending || updateTask.isPending}
+      />
+
+      {/* Task Detail / Comments */}
+      <TaskDetailDialog
+        task={viewingTask}
+        open={!!viewingTask}
+        onOpenChange={(v) => !v && setViewingTask(null)}
       />
 
       {/* Delete Confirmation */}
