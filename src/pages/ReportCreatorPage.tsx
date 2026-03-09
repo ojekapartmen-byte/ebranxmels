@@ -287,33 +287,37 @@ export default function ReportCreatorPage() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] gap-4">
+    <div className="flex flex-col h-[calc(100vh-4rem)] gap-3 md:gap-4">
       {/* Top bar */}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/reports")}>
+      <div className="flex flex-wrap items-center gap-2 md:gap-3">
+        <Button variant="ghost" size="icon" className="h-8 w-8 md:h-9 md:w-9" onClick={() => navigate("/reports")}>
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <Input
           value={reportTitle}
           onChange={(e) => setReportTitle(e.target.value)}
-          className="max-w-xs font-semibold"
+          className="flex-1 min-w-0 max-w-xs font-semibold text-sm md:text-base"
         />
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="flex items-center gap-1.5 md:gap-2 ml-auto">
           <ExportPDFButton slides={slides} reportTitle={reportTitle} />
-          <Button variant="outline" size="sm" onClick={handlePresent} disabled={slides.length === 0}>
+          <Button variant="outline" size="sm" onClick={handlePresent} disabled={slides.length === 0} className="hidden sm:inline-flex">
             <Presentation className="h-4 w-4 mr-1" /> Present
           </Button>
+          <Button variant="outline" size="icon" onClick={handlePresent} disabled={slides.length === 0} className="sm:hidden h-8 w-8">
+            <Presentation className="h-4 w-4" />
+          </Button>
           {role === "admin" && (
-          <Button size="sm" onClick={saveReport} disabled={saving || slides.length === 0}>
-              <Save className="h-4 w-4 mr-1" /> {saving ? "Saving…" : isEditMode ? "Update" : "Save"}
+            <Button size="sm" onClick={saveReport} disabled={saving || slides.length === 0}>
+              <Save className="h-4 w-4 mr-1" /> <span className="hidden sm:inline">{saving ? "Saving…" : isEditMode ? "Update" : "Save"}</span>
+              <span className="sm:hidden">{saving ? "…" : "Save"}</span>
             </Button>
           )}
         </div>
       </div>
 
       {/* Category picker */}
-      <div className="flex flex-wrap items-center gap-4">
-        <span className="text-sm text-muted-foreground font-medium">Categories:</span>
+      <div className="flex flex-wrap items-center gap-2 md:gap-4">
+        <span className="text-xs md:text-sm text-muted-foreground font-medium">Categories:</span>
         {CATEGORIES.map((cat) => (
           <label key={cat.value} className="flex items-center gap-2 text-sm cursor-pointer">
             <Checkbox
