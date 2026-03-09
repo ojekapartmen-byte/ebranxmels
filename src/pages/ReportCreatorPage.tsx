@@ -355,7 +355,7 @@ export default function ReportCreatorPage() {
           />
         </TabsContent>
 
-        <TabsContent value="ai" className="flex-1 flex flex-col min-h-0 mt-3">
+        <TabsContent value="ai" className="flex-1 flex flex-col min-h-0 mt-2 overflow-hidden">
           <div className="mb-3">
             <div className="space-y-3">
               <div>
