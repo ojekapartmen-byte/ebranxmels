@@ -1,6 +1,7 @@
 import { Task } from "@/types/dashboard";
-import { Calendar, Flag, Pencil, Trash2, Link, Paperclip, Image } from "lucide-react";
+import { Calendar, Flag, Pencil, Trash2, Link, Paperclip, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTaskComments } from "@/hooks/useTaskComments";
 
 const categoryStyles: Record<string, string> = {
   design: "bg-category-design/10 category-design",
@@ -20,12 +21,27 @@ interface Props {
   task: Task;
   onEdit?: (task: Task) => void;
   onDelete?: (task: Task) => void;
+  onView?: (task: Task) => void;
   canEdit?: boolean;
 }
 
-export function TaskCard({ task, onEdit, onDelete, canEdit }: Props) {
+function CommentCount({ taskId }: { taskId: string }) {
+  const { data: comments = [] } = useTaskComments(taskId);
+  if (comments.length === 0) return null;
   return (
-    <div className="rounded-xl border border-border bg-card transition-all hover:shadow-md hover:border-primary/30 group overflow-hidden">
+    <span className="flex items-center gap-1 text-muted-foreground">
+      <MessageSquare className="h-3 w-3" />
+      {comments.length}
+    </span>
+  );
+}
+
+export function TaskCard({ task, onEdit, onDelete, onView, canEdit }: Props) {
+  return (
+    <div
+      className="rounded-xl border border-border bg-card transition-all hover:shadow-md hover:border-primary/30 group overflow-hidden cursor-pointer"
+      onClick={() => onView?.(task)}
+    >
       {/* Cover image */}
       {task.coverImageUrl && (
         <div className="h-28 w-full overflow-hidden">
@@ -42,7 +58,10 @@ export function TaskCard({ task, onEdit, onDelete, canEdit }: Props) {
           <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${categoryStyles[task.category]}`}>
             {task.category}
           </span>
-          <div className="flex items-center gap-1">
+          <div
+            className="flex items-center gap-1"
+            onClick={(e) => e.stopPropagation()}
+          >
             {canEdit && (
               <>
                 <Button
@@ -98,6 +117,8 @@ export function TaskCard({ task, onEdit, onDelete, canEdit }: Props) {
               {task.attachments.length} file{task.attachments.length !== 1 ? "s" : ""}
             </span>
           )}
+
+          <CommentCount taskId={task.id} />
 
           <div className="flex gap-1 flex-wrap">
             {task.tags.slice(0, 2).map((tag) => (

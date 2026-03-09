@@ -15,10 +15,11 @@ interface KanbanColumnProps {
   index: number;
   onEditTask?: (task: Task) => void;
   onDeleteTask?: (task: Task) => void;
+  onViewTask?: (task: Task) => void;
   canEdit?: boolean;
 }
 
-export function KanbanColumn({ status, tasks, index, onEditTask, onDeleteTask, canEdit }: KanbanColumnProps) {
+export function KanbanColumn({ status, tasks, index, onEditTask, onDeleteTask, onViewTask, canEdit }: KanbanColumnProps) {
   const config = statusConfig[status];
   return (
     <motion.div
@@ -43,6 +44,7 @@ export function KanbanColumn({ status, tasks, index, onEditTask, onDeleteTask, c
             task={task}
             onEdit={onEditTask}
             onDelete={onDeleteTask}
+            onView={onViewTask}
             canEdit={canEdit}
           />
         ))}
