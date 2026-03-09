@@ -98,8 +98,9 @@ Deno.serve(async (req) => {
 
       const number = ch.whatsapp_number.replace(/\D/g, "");
       try {
-        const res = await fetch(
-          `${evolutionBaseUrl}/message/sendText/${evolutionInstance}`,
+      const baseUrl = evolutionBaseUrl.replace(/\/+$/, "");
+      const res = await fetch(
+          `${baseUrl}/message/sendText/${evolutionInstance}`,
           {
             method: "POST",
             headers: {
