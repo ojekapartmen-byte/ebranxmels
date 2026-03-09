@@ -1,15 +1,31 @@
+import { useState } from "react";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { TaskCard } from "@/components/dashboard/TaskCard";
+import { TaskFormDialog, TaskFormValues } from "@/components/dashboard/TaskFormDialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTasks } from "@/hooks/useTasks";
 import { useReports } from "@/hooks/useReports";
+import { useUpdateTask, useDeleteTask } from "@/hooks/useTaskMutations";
+import { Task } from "@/types/dashboard";
 import { CheckCircle2, Clock, AlertTriangle, ListTodo, Palette, Code2, Shield, Search } from "lucide-react";
 import { motion } from "framer-motion";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel,
+  AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function DashboardHome() {
   const { role } = useAuth();
+  const isAdmin = role === "admin";
   const { data: tasks = [], isLoading: tasksLoading } = useTasks();
   const { data: reports = [], isLoading: reportsLoading } = useReports();
+
+  const updateTask = useUpdateTask();
+  const deleteTask = useDeleteTask();
+
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [deletingTask, setDeletingTask] = useState<Task | null>(null);
 
   const recentTasks = tasks.slice(0, 4);
   const completedCount = tasks.filter((t) => t.status === "done").length;
@@ -21,6 +37,14 @@ export default function DashboardHome() {
     { name: "Security", icon: Shield, count: tasks.filter((t) => t.category === "security").length, colorClass: "bg-category-security/10 category-security" },
     { name: "SEO", icon: Search, count: tasks.filter((t) => t.category === "seo").length, colorClass: "bg-category-seo/10 category-seo" },
   ];
+
+  const handleEditSubmit = (values: TaskFormValues) => {
+    if (!editingTask) return;
+    const parsedTags = values.tags.split(",").map((t) => t.trim()).filter(Boolean);
+    updateTask.mutate({ id: editingTask.id, ...values, tags: parsedTags }, {
+      onSuccess: () => setEditingTask(null),
+    });
+  };
 
   if (tasksLoading || reportsLoading) {
     return (
@@ -34,10 +58,10 @@ export default function DashboardHome() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-foreground">
-          {role === "admin" ? "Dashboard Overview" : "Project Status"}
+          {isAdmin ? "Dashboard Overview" : "Project Status"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {role === "admin" ? "Manage tasks, reports, and team workflow" : "View your project progress and reports"}
+          {isAdmin ? "Manage tasks, reports, and team workflow" : "View your project progress and reports"}
         </p>
       </div>
 
@@ -75,8 +99,17 @@ export default function DashboardHome() {
         <h2 className="text-sm font-semibold text-foreground mb-3">Recent Tasks</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {recentTasks.map((task) => (
-            <TaskCard key={task.id} task={task} />
+            <TaskCard
+              key={task.id}
+              task={task}
+              onEdit={setEditingTask}
+              onDelete={setDeletingTask}
+              canEdit={isAdmin}
+            />
           ))}
+          {recentTasks.length === 0 && (
+            <p className="text-sm text-muted-foreground col-span-2">No tasks yet.</p>
+          )}
         </div>
       </div>
 
@@ -93,6 +126,36 @@ export default function DashboardHome() {
           </button>
         </motion.div>
       )}
+
+      {/* Task Edit Dialog */}
+      <TaskFormDialog
+        open={!!editingTask}
+        onOpenChange={(v) => !v && setEditingTask(null)}
+        onSubmit={handleEditSubmit}
+        task={editingTask}
+        isLoading={updateTask.isPending}
+      />
+
+      {/* Delete Confirm */}
+      <AlertDialog open={!!deletingTask} onOpenChange={(v) => !v && setDeletingTask(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Task</AlertDialogTitle>
+            <AlertDialogDescription>
+              Delete "{deletingTask?.title}"? This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => { deleteTask.mutate(deletingTask!.id); setDeletingTask(null); }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
