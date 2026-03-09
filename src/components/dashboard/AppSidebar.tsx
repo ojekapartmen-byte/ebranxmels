@@ -8,6 +8,7 @@ import {
   Shield,
   Search,
   Settings,
+  Globe,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -30,6 +31,7 @@ const mainNav = [
   { title: "Kanban Board", url: "/kanban", icon: Columns3 },
   { title: "Reports", url: "/reports", icon: FileText },
   { title: "Schedule", url: "/schedule", icon: CalendarDays },
+  { title: "Web Analytics", url: "/analytics", icon: Globe },
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 

@@ -212,6 +212,33 @@ export type Database = {
           },
         ]
       }
+      tracked_websites: {
+        Row: {
+          created_at: string
+          ga_property_id: string | null
+          id: string
+          name: string
+          url: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          ga_property_id?: string | null
+          id?: string
+          name?: string
+          url: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ga_property_id?: string | null
+          id?: string
+          name?: string
+          url?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_notification_channels: {
         Row: {
           channel: string
