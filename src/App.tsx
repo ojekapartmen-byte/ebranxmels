@@ -47,6 +47,7 @@ const App = () => (
                         <Route path="/reports/create" element={<ReportCreatorPage />} />
                         <Route path="/schedule" element={<SchedulePage />} />
                         <Route path="/category/:category" element={<CategoryPage />} />
+                        <Route path="/settings" element={<SettingsPage />} />
                         <Route path="*" element={<NotFound />} />
                       </Routes>
                     </DashboardLayout>

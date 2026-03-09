@@ -30,6 +30,7 @@ const mainNav = [
   { title: "Kanban Board", url: "/kanban", icon: Columns3 },
   { title: "Reports", url: "/reports", icon: FileText },
   { title: "Schedule", url: "/schedule", icon: CalendarDays },
+  { title: "Settings", url: "/settings", icon: Settings },
 ];
 
 const categoryNav = [
