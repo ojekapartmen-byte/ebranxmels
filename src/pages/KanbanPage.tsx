@@ -121,6 +121,7 @@ export default function KanbanPage() {
             index={i}
             onEditTask={handleEdit}
             onDeleteTask={handleDelete}
+            onViewTask={setViewingTask}
             canEdit={isAdmin}
           />
         ))}
