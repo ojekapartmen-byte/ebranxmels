@@ -439,7 +439,7 @@ function SlideEditor({
       </div>
 
       {/* Main canvas */}
-      <div className="flex-1 relative rounded-xl border border-border bg-muted overflow-hidden min-h-[240px] md:min-h-0" style={{ aspectRatio: "16/9" }}>
+      <div className="flex-1 relative rounded-xl border border-border bg-muted overflow-hidden min-h-[240px] md:min-h-0">
         {slides.length > 0 ? (
           <>
             <SlideCanvas>
