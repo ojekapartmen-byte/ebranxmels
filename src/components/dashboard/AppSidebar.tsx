@@ -33,6 +33,7 @@ const mainNav = [
   { title: "Reports", url: "/reports", icon: FileText },
   { title: "Schedule", url: "/schedule", icon: CalendarDays },
   { title: "Web Analytics", url: "/analytics", icon: Globe },
+  { title: "Library", url: "/library", icon: BookOpen },
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 
