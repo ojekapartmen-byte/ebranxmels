@@ -22,7 +22,7 @@ export function useCreateTask() {
   return useMutation({
     mutationFn: async (input: TaskInput) => {
       const { data: { user } } = await supabase.auth.getUser();
-      const { data, error } = await supabase.from("tasks").insert({
+      const insertPayload = {
         title: input.title,
         description: input.description,
         category: input.category,
@@ -35,6 +35,8 @@ export function useCreateTask() {
         link_url: input.linkUrl || null,
         cover_image_url: input.coverImageUrl || null,
         attachments: (input.attachments || []) as unknown as import("@/integrations/supabase/types").Json,
+      };
+      const { data, error } = await supabase.from("tasks").insert(insertPayload
       }).select().single();
       if (error) throw error;
       return data;
