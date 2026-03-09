@@ -124,7 +124,29 @@ export default function ReportCreatorPage() {
     setSlides((prev) => prev.map((s, i) => (i === index ? updater(s) : s)));
   }, []);
 
-  const makeHandlers = useCallback((index: number): SlideUpdateHandler => ({
+  const handleImageUpload = useCallback(async (index: number, file: File) => {
+    try {
+      const fileExt = file.name.split(".").pop();
+      const uniqueName = `${crypto.randomUUID()}.${fileExt}`;
+      const path = `report-images/${uniqueName}`;
+
+      const { error } = await supabase.storage
+        .from("task-files")
+        .upload(path, file, { upsert: false });
+      if (error) throw error;
+
+      const { data: urlData } = supabase.storage
+        .from("task-files")
+        .getPublicUrl(path);
+
+      updateSlide(index, (s) => ({ ...s, imageUrl: urlData.publicUrl }));
+      toast.success("Image uploaded!");
+    } catch (e: any) {
+      toast.error(e.message || "Failed to upload image");
+    }
+  }, [updateSlide]);
+
+  const makeHandlers = useCallback((index: number): ImageSlideHandlers => ({
     disabled: false,
     onTitleChange: (title) => updateSlide(index, (s) => ({ ...s, title })),
     onBulletChange: (bi, value) =>
@@ -137,7 +159,8 @@ export default function ReportCreatorPage() {
         ...s,
         stats: { ...(s.stats || {}), [key]: value },
       })),
-  }), [updateSlide]);
+    onImageUpload: (file) => handleImageUpload(index, file),
+  }), [updateSlide, handleImageUpload]);
 
   const generateWithAI = async () => {
     if (selectedCategories.length === 0) {
