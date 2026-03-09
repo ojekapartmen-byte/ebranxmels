@@ -88,7 +88,8 @@ export default function ReportsPage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.08 }}
-            className="group flex flex-col sm:flex-row sm:items-center gap-4 rounded-xl border border-border bg-card p-5 transition-all hover:shadow-md hover:border-primary/20"
+            className="group flex flex-col sm:flex-row sm:items-center gap-4 rounded-xl border border-border bg-card p-5 transition-all hover:shadow-md hover:border-primary/20 cursor-pointer"
+            onClick={() => navigate(`/reports/edit/${report.id}`)}
           >
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary">
               <FileText className="h-5 w-5 text-muted-foreground" />
@@ -107,7 +108,10 @@ export default function ReportsPage() {
               <p className="mt-1 text-[10px] font-mono text-muted-foreground">{report.createdAt}</p>
             </div>
             <div className="flex gap-2 shrink-0">
-              <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+              <button
+                onClick={(e) => { e.stopPropagation(); navigate(`/reports/edit/${report.id}`); }}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
                 <Eye className="h-3.5 w-3.5" />
               </button>
               <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
@@ -116,13 +120,13 @@ export default function ReportsPage() {
               {isAdmin && (
                 <>
                   <button
-                    onClick={() => setEditingReport(report)}
+                    onClick={(e) => { e.stopPropagation(); setEditingReport(report); }}
                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
                   <button
-                    onClick={() => setDeletingReport(report)}
+                    onClick={(e) => { e.stopPropagation(); setDeletingReport(report); }}
                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-destructive transition-colors hover:bg-destructive/10"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

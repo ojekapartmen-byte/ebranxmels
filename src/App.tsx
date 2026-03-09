@@ -46,6 +46,7 @@ const App = () => (
                         <Route path="/kanban" element={<KanbanPage />} />
                         <Route path="/reports" element={<ReportsPage />} />
                         <Route path="/reports/create" element={<ReportCreatorPage />} />
+                        <Route path="/reports/edit/:id" element={<ReportCreatorPage />} />
                         <Route path="/schedule" element={<SchedulePage />} />
                         <Route path="/category/:category" element={<CategoryPage />} />
                         <Route path="/settings" element={<SettingsPage />} />

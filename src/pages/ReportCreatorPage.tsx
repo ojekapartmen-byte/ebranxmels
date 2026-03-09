@@ -1,5 +1,5 @@
-import { useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useCallback, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,17 +49,55 @@ const defaultSlide = (type: SlideData["type"]): SlideData => {
 
 export default function ReportCreatorPage() {
   const navigate = useNavigate();
+  const { id: reportId } = useParams<{ id: string }>();
   const { role } = useAuth();
+  const isEditMode = !!reportId;
+
   const [reportTitle, setReportTitle] = useState("Progress Report");
   const [selectedCategories, setSelectedCategories] = useState<string[]>(["development", "seo"]);
-  const [slides, setSlides] = useState<SlideData[]>([
-    defaultSlide("title"),
-  ]);
+  const [slides, setSlides] = useState<SlideData[]>([defaultSlide("title")]);
   const [activeSlide, setActiveSlide] = useState(0);
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [presenting, setPresenting] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
+  const [loading, setLoading] = useState(isEditMode);
+
+  // Load existing report in edit mode
+  useEffect(() => {
+    if (!reportId) return;
+    const load = async () => {
+      setLoading(true);
+      try {
+        const [{ data: report, error: rErr }, { data: slideRows, error: sErr }] = await Promise.all([
+          supabase.from("reports").select("*").eq("id", reportId).single(),
+          supabase.from("report_slides").select("*").eq("report_id", reportId).order("slide_index"),
+        ]);
+        if (rErr) throw rErr;
+        if (report) {
+          setReportTitle(report.title);
+          setSelectedCategories([report.category]);
+        }
+        if (!sErr && slideRows && slideRows.length > 0) {
+          const parsed: SlideData[] = slideRows.map((row) => {
+            const content = row.content as any || {};
+            return {
+              type: row.slide_type as SlideData["type"],
+              title: row.title,
+              bullets: content.bullets || undefined,
+              stats: content.stats || undefined,
+            } as SlideData;
+          });
+          setSlides(parsed);
+        }
+      } catch (e: any) {
+        toast.error("Failed to load report");
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, [reportId]);
 
   const toggleCategory = (cat: string) => {
     setSelectedCategories((prev) =>
@@ -142,21 +180,41 @@ export default function ReportCreatorPage() {
     }
     setSaving(true);
     try {
-      const { data: report, error: reportError } = await supabase
-        .from("reports")
-        .insert({
-          title: reportTitle,
-          category: selectedCategories[0] as any || "development",
-          status: "draft" as const,
-          summary: `${slides.length} slides covering ${selectedCategories.join(", ")}`,
-        })
-        .select("id")
-        .single();
+      let targetId = reportId;
 
-      if (reportError) throw reportError;
+      if (isEditMode && targetId) {
+        // Update existing report
+        const { error: reportError } = await supabase
+          .from("reports")
+          .update({
+            title: reportTitle,
+            category: selectedCategories[0] as any || "development",
+            summary: `${slides.length} slides covering ${selectedCategories.join(", ")}`,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", targetId);
+        if (reportError) throw reportError;
+
+        // Delete old slides and re-insert
+        await supabase.from("report_slides").delete().eq("report_id", targetId);
+      } else {
+        // Create new report
+        const { data: report, error: reportError } = await supabase
+          .from("reports")
+          .insert({
+            title: reportTitle,
+            category: selectedCategories[0] as any || "development",
+            status: "draft" as const,
+            summary: `${slides.length} slides covering ${selectedCategories.join(", ")}`,
+          })
+          .select("id")
+          .single();
+        if (reportError) throw reportError;
+        targetId = report.id;
+      }
 
       const slideRows = slides.map((s, i) => ({
-        report_id: report.id,
+        report_id: targetId!,
         slide_index: i,
         slide_type: s.type,
         title: s.title,
@@ -169,7 +227,7 @@ export default function ReportCreatorPage() {
 
       if (slidesError) throw slidesError;
 
-      toast.success("Report saved!");
+      toast.success(isEditMode ? "Report updated!" : "Report saved!");
       navigate("/reports");
     } catch (e: any) {
       toast.error(e.message || "Failed to save report");
@@ -220,6 +278,14 @@ export default function ReportCreatorPage() {
     );
   }
 
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col h-[calc(100vh-4rem)] gap-4">
       {/* Top bar */}
@@ -238,8 +304,8 @@ export default function ReportCreatorPage() {
             <Presentation className="h-4 w-4 mr-1" /> Present
           </Button>
           {role === "admin" && (
-            <Button size="sm" onClick={saveReport} disabled={saving || slides.length === 0}>
-              <Save className="h-4 w-4 mr-1" /> {saving ? "Saving…" : "Save"}
+          <Button size="sm" onClick={saveReport} disabled={saving || slides.length === 0}>
+              <Save className="h-4 w-4 mr-1" /> {saving ? "Saving…" : isEditMode ? "Update" : "Save"}
             </Button>
           )}
         </div>
