@@ -1,0 +1,1 @@
+ALTER TABLE public.tracked_websites ADD COLUMN gsc_site_url text;

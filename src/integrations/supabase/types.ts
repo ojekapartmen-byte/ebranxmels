@@ -216,6 +216,7 @@ export type Database = {
         Row: {
           created_at: string
           ga_property_id: string | null
+          gsc_site_url: string | null
           id: string
           name: string
           url: string
@@ -224,6 +225,7 @@ export type Database = {
         Insert: {
           created_at?: string
           ga_property_id?: string | null
+          gsc_site_url?: string | null
           id?: string
           name?: string
           url: string
@@ -232,6 +234,7 @@ export type Database = {
         Update: {
           created_at?: string
           ga_property_id?: string | null
+          gsc_site_url?: string | null
           id?: string
           name?: string
           url?: string
