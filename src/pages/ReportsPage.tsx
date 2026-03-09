@@ -120,13 +120,13 @@ export default function ReportsPage() {
               {isAdmin && (
                 <>
                   <button
-                    onClick={() => setEditingReport(report)}
+                    onClick={(e) => { e.stopPropagation(); setEditingReport(report); }}
                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
                   <button
-                    onClick={() => setDeletingReport(report)}
+                    onClick={(e) => { e.stopPropagation(); setDeletingReport(report); }}
                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-destructive transition-colors hover:bg-destructive/10"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
