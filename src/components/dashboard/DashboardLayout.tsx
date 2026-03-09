@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Bot, LogOut } from "lucide-react";
 import { useState } from "react";
 import { AIChatPanel } from "./AIChatPanel";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function DashboardLayout({ children }: { children: ReactNode }) {
   const { role, user, signOut } = useAuth();
