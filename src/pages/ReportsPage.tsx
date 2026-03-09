@@ -108,7 +108,10 @@ export default function ReportsPage() {
               <p className="mt-1 text-[10px] font-mono text-muted-foreground">{report.createdAt}</p>
             </div>
             <div className="flex gap-2 shrink-0">
-              <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
+              <button
+                onClick={(e) => { e.stopPropagation(); navigate(`/reports/edit/${report.id}`); }}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
                 <Eye className="h-3.5 w-3.5" />
               </button>
               <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">
