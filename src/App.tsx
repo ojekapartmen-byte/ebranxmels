@@ -18,6 +18,7 @@ import SignupPage from "./pages/SignupPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import NotFound from "./pages/NotFound";
+import SettingsPage from "./pages/SettingsPage";
 
 const queryClient = new QueryClient();
 
@@ -46,6 +47,7 @@ const App = () => (
                         <Route path="/reports/create" element={<ReportCreatorPage />} />
                         <Route path="/schedule" element={<SchedulePage />} />
                         <Route path="/category/:category" element={<CategoryPage />} />
+                        <Route path="/settings" element={<SettingsPage />} />
                         <Route path="*" element={<NotFound />} />
                       </Routes>
                     </DashboardLayout>
