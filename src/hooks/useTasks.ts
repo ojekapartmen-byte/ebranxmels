@@ -26,7 +26,7 @@ export function useTasks() {
         tags: t.tags || [],
         linkUrl: t.link_url || undefined,
         coverImageUrl: t.cover_image_url || undefined,
-        attachments: (t.attachments as TaskAttachment[]) || [],
+        attachments: (t.attachments as unknown as TaskAttachment[]) || [],
       }));
     },
   });

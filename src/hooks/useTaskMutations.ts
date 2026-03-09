@@ -64,7 +64,7 @@ export function useUpdateTask() {
         tags: input.tags,
         link_url: input.linkUrl || null,
         cover_image_url: input.coverImageUrl || null,
-        attachments: input.attachments || [],
+        attachments: (input.attachments || []) as unknown as import("@/integrations/supabase/types").Json,
         updated_at: new Date().toISOString(),
       }).eq("id", id).select().single();
       if (error) throw error;
