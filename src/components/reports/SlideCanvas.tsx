@@ -14,7 +14,8 @@ export function SlideCanvas({ children, className = "" }: SlideCanvasProps) {
     if (!el) return;
     const observer = new ResizeObserver(() => {
       const { width, height } = el.getBoundingClientRect();
-      setScale(Math.min(width / 1920, height / 1080));
+      const s = Math.min(width / 1920, height / 1080);
+      setScale(Math.max(s, 0.1));
     });
     observer.observe(el);
     return () => observer.disconnect();
