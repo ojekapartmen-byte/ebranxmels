@@ -336,7 +336,7 @@ export default function ReportCreatorPage() {
           <TabsTrigger value="ai">AI Generate</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="manual" className="flex-1 flex flex-col min-h-0 mt-3">
+        <TabsContent value="manual" className="flex-1 flex flex-col min-h-0 mt-2 overflow-hidden">
           {/* Add slide buttons */}
           <div className="flex flex-wrap gap-1.5 md:gap-2 mb-3">
             {SLIDE_TYPES.map((st) => (
