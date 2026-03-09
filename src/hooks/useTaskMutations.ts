@@ -36,8 +36,7 @@ export function useCreateTask() {
         cover_image_url: input.coverImageUrl || null,
         attachments: (input.attachments || []) as unknown as import("@/integrations/supabase/types").Json,
       };
-      const { data, error } = await supabase.from("tasks").insert(insertPayload
-      }).select().single();
+      const { data, error } = await supabase.from("tasks").insert(insertPayload).select().single();
       if (error) throw error;
       return data;
     },
