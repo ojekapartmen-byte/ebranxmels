@@ -7,14 +7,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { SlideCanvas } from "@/components/reports/SlideCanvas";
 import { SlideThumbList } from "@/components/reports/SlideThumbList";
-import { SlideData, SlideRenderer, SlideUpdateHandler } from "@/components/reports/SlideTemplates";
+import { SlideData, SlideRenderer, SlideUpdateHandler, ImageSlideHandlers } from "@/components/reports/SlideTemplates";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { ExportPDFButton } from "@/components/reports/ExportPDF";
 import {
   Plus, Sparkles, Save, Presentation, ArrowLeft, ChevronLeft, ChevronRight,
-  Type, ListChecks, BarChart3, Clock, Activity
+  Type, ListChecks, BarChart3, Clock, Activity, ImageIcon
 } from "lucide-react";
 
 const CATEGORIES = [
@@ -30,6 +30,7 @@ const SLIDE_TYPES: { type: SlideData["type"]; label: string; icon: React.ReactNo
   { type: "category-stats", label: "Category Stats", icon: <BarChart3 className="h-4 w-4" /> },
   { type: "timeline", label: "Timeline", icon: <Clock className="h-4 w-4" /> },
   { type: "metrics", label: "Metrics", icon: <Activity className="h-4 w-4" /> },
+  { type: "image", label: "Image", icon: <ImageIcon className="h-4 w-4" /> },
 ];
 
 const defaultSlide = (type: SlideData["type"]): SlideData => {
@@ -44,6 +45,8 @@ const defaultSlide = (type: SlideData["type"]): SlideData => {
       return { type: "timeline", title: "Project Timeline", bullets: ["Planning", "Design", "Development", "Testing", "Launch"] };
     case "metrics":
       return { type: "metrics", title: "Key Metrics", stats: { "Total Tasks": 24, "Completed": 16, "In Progress": 5, "Overdue": 3 } };
+    case "image":
+      return { type: "image", title: "Image Slide", imageUrl: "" };
   }
 };
 
@@ -86,6 +89,7 @@ export default function ReportCreatorPage() {
               title: row.title,
               bullets: content.bullets || undefined,
               stats: content.stats || undefined,
+              imageUrl: content.imageUrl || undefined,
             } as SlideData;
           });
           setSlides(parsed);
@@ -121,7 +125,29 @@ export default function ReportCreatorPage() {
     setSlides((prev) => prev.map((s, i) => (i === index ? updater(s) : s)));
   }, []);
 
-  const makeHandlers = useCallback((index: number): SlideUpdateHandler => ({
+  const handleImageUpload = useCallback(async (index: number, file: File) => {
+    try {
+      const fileExt = file.name.split(".").pop();
+      const uniqueName = `${crypto.randomUUID()}.${fileExt}`;
+      const path = `report-images/${uniqueName}`;
+
+      const { error } = await supabase.storage
+        .from("task-files")
+        .upload(path, file, { upsert: false });
+      if (error) throw error;
+
+      const { data: urlData } = supabase.storage
+        .from("task-files")
+        .getPublicUrl(path);
+
+      updateSlide(index, (s) => ({ ...s, imageUrl: urlData.publicUrl }));
+      toast.success("Image uploaded!");
+    } catch (e: any) {
+      toast.error(e.message || "Failed to upload image");
+    }
+  }, [updateSlide]);
+
+  const makeHandlers = useCallback((index: number): ImageSlideHandlers => ({
     disabled: false,
     onTitleChange: (title) => updateSlide(index, (s) => ({ ...s, title })),
     onBulletChange: (bi, value) =>
@@ -134,7 +160,8 @@ export default function ReportCreatorPage() {
         ...s,
         stats: { ...(s.stats || {}), [key]: value },
       })),
-  }), [updateSlide]);
+    onImageUpload: (file) => handleImageUpload(index, file),
+  }), [updateSlide, handleImageUpload]);
 
   const generateWithAI = async () => {
     if (selectedCategories.length === 0) {
@@ -218,7 +245,7 @@ export default function ReportCreatorPage() {
         slide_index: i,
         slide_type: s.type,
         title: s.title,
-        content: { bullets: s.bullets || [], stats: s.stats || {} },
+        content: { bullets: s.bullets || [], stats: s.stats || {}, imageUrl: s.imageUrl || "" },
       }));
 
       const { error: slidesError } = await supabase
@@ -401,7 +428,7 @@ function SlideEditor({
   activeSlide: number;
   onSelect: (i: number) => void;
   onRemove: (i: number) => void;
-  makeHandlers: (index: number) => SlideUpdateHandler;
+  makeHandlers: (index: number) => ImageSlideHandlers;
 }) {
   return (
     <div className="flex flex-col md:flex-row flex-1 min-h-0 gap-3">

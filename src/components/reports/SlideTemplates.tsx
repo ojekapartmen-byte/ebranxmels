@@ -2,11 +2,12 @@ import { Task } from "@/types/dashboard";
 import { EditableText, EditableNumber } from "./EditableText";
 
 export interface SlideData {
-  type: "title" | "task-summary" | "category-stats" | "timeline" | "metrics";
+  type: "title" | "task-summary" | "category-stats" | "timeline" | "metrics" | "image";
   title: string;
   bullets?: string[];
   stats?: Record<string, number | string>;
   tasks?: Task[];
+  imageUrl?: string;
 }
 
 export interface SlideUpdateHandler {
@@ -211,13 +212,83 @@ export function MetricsSlide({ slide, handlers }: SlideProps) {
   );
 }
 
-export function SlideRenderer({ slide, handlers }: SlideProps) {
+export interface ImageSlideHandlers extends SlideUpdateHandler {
+  onImageUpload?: (file: File) => void;
+}
+
+export function ImageSlide({ slide, handlers }: SlideProps & { handlers?: ImageSlideHandlers }) {
+  const disabled = handlers?.disabled ?? true;
+  const imageHandlers = handlers as ImageSlideHandlers | undefined;
+
+  return (
+    <div className="slide-content flex flex-col h-full p-[80px]">
+      <h2 className="text-[64px] font-bold text-foreground mb-[40px]">
+        <EditableText
+          value={slide.title}
+          onChange={(v) => handlers?.onTitleChange?.(v)}
+          disabled={disabled}
+          placeholder="Slide Title"
+        />
+      </h2>
+      <div className="flex-1 flex items-center justify-center overflow-hidden rounded-[24px] bg-[hsl(var(--surface-2))]">
+        {slide.imageUrl ? (
+          <img
+            src={slide.imageUrl}
+            alt={slide.title}
+            className="max-w-full max-h-full object-contain"
+          />
+        ) : (
+          <label className={`flex flex-col items-center justify-center gap-[24px] cursor-pointer w-full h-full ${disabled ? 'cursor-default' : 'hover:bg-[hsl(var(--surface-3))]'} transition-colors rounded-[24px]`}>
+            <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--muted-foreground))" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            <span className="text-[32px] text-muted-foreground">
+              {disabled ? "No image" : "Click to upload image"}
+            </span>
+            {!disabled && (
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) imageHandlers?.onImageUpload?.(file);
+                }}
+              />
+            )}
+          </label>
+        )}
+      </div>
+      {slide.imageUrl && !disabled && (
+        <div className="mt-[20px] flex justify-center">
+          <label className="text-[24px] text-primary cursor-pointer hover:underline">
+            Change image
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) imageHandlers?.onImageUpload?.(file);
+              }}
+            />
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SlideRenderer({ slide, handlers }: SlideProps & { handlers?: ImageSlideHandlers }) {
   switch (slide.type) {
     case "title": return <TitleSlide slide={slide} handlers={handlers} />;
     case "task-summary": return <TaskSummarySlide slide={slide} handlers={handlers} />;
     case "category-stats": return <CategoryStatsSlide slide={slide} handlers={handlers} />;
     case "timeline": return <TimelineSlide slide={slide} handlers={handlers} />;
     case "metrics": return <MetricsSlide slide={slide} handlers={handlers} />;
+    case "image": return <ImageSlide slide={slide} handlers={handlers} />;
     default: return <TaskSummarySlide slide={slide} handlers={handlers} />;
   }
 }
