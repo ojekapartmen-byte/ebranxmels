@@ -88,7 +88,8 @@ export default function ReportsPage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.08 }}
-            className="group flex flex-col sm:flex-row sm:items-center gap-4 rounded-xl border border-border bg-card p-5 transition-all hover:shadow-md hover:border-primary/20"
+            className="group flex flex-col sm:flex-row sm:items-center gap-4 rounded-xl border border-border bg-card p-5 transition-all hover:shadow-md hover:border-primary/20 cursor-pointer"
+            onClick={() => navigate(`/reports/edit/${report.id}`)}
           >
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary">
               <FileText className="h-5 w-5 text-muted-foreground" />
