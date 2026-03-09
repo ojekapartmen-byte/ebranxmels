@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.google-search-console]
 verify_jwt = false
+
+[functions.check-credentials]
+verify_jwt = false
