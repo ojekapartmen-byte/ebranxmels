@@ -1,0 +1,1 @@
+UPDATE user_notification_channels SET channel = 'whatsapp' WHERE channel = 'whatsappp';
