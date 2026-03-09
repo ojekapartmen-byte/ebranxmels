@@ -150,6 +150,7 @@ export type Database = {
       tasks: {
         Row: {
           assignee: string | null
+          assignee_user_id: string | null
           attachments: Json | null
           category: Database["public"]["Enums"]["task_category"]
           cover_image_url: string | null
@@ -167,6 +168,7 @@ export type Database = {
         }
         Insert: {
           assignee?: string | null
+          assignee_user_id?: string | null
           attachments?: Json | null
           category?: Database["public"]["Enums"]["task_category"]
           cover_image_url?: string | null
@@ -184,6 +186,7 @@ export type Database = {
         }
         Update: {
           assignee?: string | null
+          assignee_user_id?: string | null
           attachments?: Json | null
           category?: Database["public"]["Enums"]["task_category"]
           cover_image_url?: string | null
@@ -199,7 +202,53 @@ export type Database = {
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "tasks_assignee_user_id_fkey"
+            columns: ["assignee_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_notification_channels: {
+        Row: {
+          channel: string
+          created_at: string
+          id: string
+          is_active: boolean
+          updated_at: string
+          user_id: string
+          whatsapp_number: string | null
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id: string
+          whatsapp_number?: string | null
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id?: string
+          whatsapp_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_notification_channels_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
