@@ -287,7 +287,7 @@ export default function ReportCreatorPage() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] gap-2 md:gap-3 overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-4rem)] gap-1.5 md:gap-2 overflow-hidden">
       {/* Top bar */}
       <div className="flex flex-wrap items-center gap-2 md:gap-3">
         <Button variant="ghost" size="icon" className="h-8 w-8 md:h-9 md:w-9" onClick={() => navigate("/reports")}>
@@ -331,14 +331,14 @@ export default function ReportCreatorPage() {
 
       {/* Mode tabs + editor */}
       <Tabs defaultValue="manual" className="flex-1 flex flex-col min-h-0 overflow-hidden">
-        <TabsList className="w-fit">
+        <TabsList className="w-fit shrink-0">
           <TabsTrigger value="manual">Manual</TabsTrigger>
           <TabsTrigger value="ai">AI Generate</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="manual" className="flex-1 flex flex-col min-h-0 mt-2 overflow-hidden">
+        <TabsContent value="manual" className="flex-1 min-h-0 mt-2 overflow-hidden data-[state=active]:flex data-[state=active]:flex-col">
           {/* Add slide buttons */}
-          <div className="flex flex-wrap gap-1.5 md:gap-2 mb-3">
+          <div className="flex flex-wrap gap-1.5 md:gap-2 mb-2 shrink-0">
             {SLIDE_TYPES.map((st) => (
               <Button key={st.type} variant="outline" size="sm" className="text-xs md:text-sm h-8 md:h-9 px-2 md:px-3" onClick={() => addSlide(st.type)}>
                 {st.icon}
@@ -355,31 +355,25 @@ export default function ReportCreatorPage() {
           />
         </TabsContent>
 
-        <TabsContent value="ai" className="flex-1 flex flex-col min-h-0 mt-2 overflow-hidden">
-          <div className="mb-3">
-            <div className="space-y-3">
+        <TabsContent value="ai" className="flex-1 min-h-0 mt-2 overflow-hidden data-[state=active]:flex data-[state=active]:flex-col">
+          <div className="mb-2 shrink-0">
+            <div className="space-y-2">
               <div>
-                <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                <label className="text-sm font-medium text-muted-foreground mb-1 block">
                   Custom Instructions (Optional)
                 </label>
                 <Textarea
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   placeholder="e.g., Focus only on overdue tasks, create exactly 3 slides, emphasize security concerns..."
-                  className="min-h-[80px]"
+                  className="min-h-[60px]"
                 />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Provide specific instructions to guide how the AI should structure your report.
-                </p>
               </div>
               <div>
-                <Button onClick={generateWithAI} disabled={generating}>
+                <Button onClick={generateWithAI} disabled={generating} size="sm">
                   <Sparkles className="h-4 w-4 mr-1" />
                   {generating ? "Generating…" : "Generate Report with AI"}
                 </Button>
-                <p className="text-xs text-muted-foreground mt-1">
-                  AI will analyze your tasks in the selected categories and create a full slide deck.
-                </p>
               </div>
             </div>
           </div>
