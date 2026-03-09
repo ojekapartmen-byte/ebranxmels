@@ -1,6 +1,6 @@
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Task } from "@/types/dashboard";
-import { useTaskComments, useAddComment, useDeleteComment } from "@/hooks/useTaskComments";
+import { useTaskComments, useAddComment, useDeleteComment, CommentAttachment } from "@/hooks/useTaskComments";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Sheet,
@@ -9,20 +9,19 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 import {
   Calendar,
   Flag,
   Link,
   Paperclip,
-  Send,
   Trash2,
   MessageSquare,
   Shield,
   User,
 } from "lucide-react";
 import { format, parseISO } from "date-fns";
+import { CommentComposer } from "./CommentComposer";
+import { CommentAttachmentList } from "./CommentAttachments";
 
 const categoryStyles: Record<string, string> = {
   design: "bg-category-design/10 category-design",
@@ -59,7 +58,6 @@ export function TaskDetailDialog({ task, open, onOpenChange }: Props) {
   const addComment = useAddComment();
   const deleteComment = useDeleteComment();
 
-  const [draft, setDraft] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom when new comments appear
@@ -69,19 +67,9 @@ export function TaskDetailDialog({ task, open, onOpenChange }: Props) {
     }
   }, [comments.length]);
 
-  const handleSend = () => {
-    const content = draft.trim();
-    if (!content || !task) return;
-    addComment.mutate({ taskId: task.id, content }, {
-      onSuccess: () => setDraft(""),
-    });
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      e.preventDefault();
-      handleSend();
-    }
+  const handleSend = (content: string, attachments: CommentAttachment[]) => {
+    if (!task) return;
+    addComment.mutate({ taskId: task.id, content, attachments });
   };
 
   if (!task) return null;
@@ -250,6 +238,11 @@ export function TaskDetailDialog({ task, open, onOpenChange }: Props) {
                             </button>
                           )}
                         </div>
+
+                        {/* Attachments below bubble */}
+                        {c.attachments.length > 0 && (
+                          <CommentAttachmentList attachments={c.attachments} isOwn={isOwn} />
+                        )}
                       </div>
                     </div>
                   );
@@ -259,25 +252,7 @@ export function TaskDetailDialog({ task, open, onOpenChange }: Props) {
           </ScrollArea>
 
           {/* Composer */}
-          <div className="px-6 pb-5 pt-3 shrink-0 border-t border-border bg-background">
-            <div className="flex gap-2 items-end">
-              <Textarea
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="Write a comment… (Ctrl+Enter to send)"
-                className="resize-none min-h-[70px] text-sm"
-              />
-              <Button
-                size="icon"
-                onClick={handleSend}
-                disabled={!draft.trim() || addComment.isPending}
-                className="shrink-0"
-              >
-                <Send className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
+          <CommentComposer onSend={handleSend} isSending={addComment.isPending} />
         </div>
       </SheetContent>
     </Sheet>
