@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { ExportPDFButton } from "@/components/reports/ExportPDF";
 import {
   Plus, Sparkles, Save, Presentation, ArrowLeft, ChevronLeft, ChevronRight,
-  Type, ListChecks, BarChart3, Clock, Activity
+  Type, ListChecks, BarChart3, Clock, Activity, ImageIcon
 } from "lucide-react";
 
 const CATEGORIES = [
