@@ -30,6 +30,7 @@ const SLIDE_TYPES: { type: SlideData["type"]; label: string; icon: React.ReactNo
   { type: "category-stats", label: "Category Stats", icon: <BarChart3 className="h-4 w-4" /> },
   { type: "timeline", label: "Timeline", icon: <Clock className="h-4 w-4" /> },
   { type: "metrics", label: "Metrics", icon: <Activity className="h-4 w-4" /> },
+  { type: "image", label: "Image", icon: <ImageIcon className="h-4 w-4" /> },
 ];
 
 const defaultSlide = (type: SlideData["type"]): SlideData => {
