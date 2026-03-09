@@ -77,12 +77,12 @@ export function useAddComment() {
       attachments?: CommentAttachment[];
     }) => {
       if (!user) throw new Error("Not authenticated");
-      const { error } = await supabase.from("task_comments").insert({
+      const { error } = await supabase.from("task_comments").insert([{
         task_id: taskId,
         user_id: user.id,
         content,
-        attachments: attachments as unknown as Record<string, unknown>,
-      });
+        attachments: attachments as unknown as import("@/integrations/supabase/types").Json,
+      }]);
       if (error) throw error;
     },
     onSuccess: (_data, variables) => {
