@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Task } from "@/types/dashboard";
+import { Task, TaskAttachment } from "@/types/dashboard";
 
 export function useTasks() {
   return useQuery({
@@ -24,6 +24,9 @@ export function useTasks() {
         dueDate: t.due_date || "",
         createdAt: t.created_at,
         tags: t.tags || [],
+        linkUrl: t.link_url || undefined,
+        coverImageUrl: t.cover_image_url || undefined,
+        attachments: (t.attachments as unknown as TaskAttachment[]) || [],
       }));
     },
   });

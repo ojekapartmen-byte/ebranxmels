@@ -68,6 +68,9 @@ export default function KanbanPage() {
       assignee: values.assignee,
       dueDate: values.dueDate,
       tags: parsedTags,
+      linkUrl: values.linkUrl || undefined,
+      coverImageUrl: values.coverImageUrl || undefined,
+      attachments: values.attachments || [],
     };
 
     if (editingTask) {

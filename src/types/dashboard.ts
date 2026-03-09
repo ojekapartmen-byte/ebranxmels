@@ -6,6 +6,14 @@ export type TaskStatus = "todo" | "in-progress" | "review" | "done";
 
 export type TaskPriority = "low" | "medium" | "high" | "urgent";
 
+export interface TaskAttachment {
+  name: string;
+  url: string;
+  size: number;
+  type: string;
+  uploadedAt: string;
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -17,6 +25,9 @@ export interface Task {
   dueDate: string;
   createdAt: string;
   tags: string[];
+  linkUrl?: string;
+  coverImageUrl?: string;
+  attachments?: TaskAttachment[];
 }
 
 export interface Report {

@@ -112,12 +112,15 @@ export type Database = {
       tasks: {
         Row: {
           assignee: string | null
+          attachments: Json | null
           category: Database["public"]["Enums"]["task_category"]
+          cover_image_url: string | null
           created_at: string
           created_by: string | null
           description: string | null
           due_date: string | null
           id: string
+          link_url: string | null
           priority: Database["public"]["Enums"]["task_priority"]
           status: Database["public"]["Enums"]["task_status"]
           tags: string[] | null
@@ -126,12 +129,15 @@ export type Database = {
         }
         Insert: {
           assignee?: string | null
+          attachments?: Json | null
           category?: Database["public"]["Enums"]["task_category"]
+          cover_image_url?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           due_date?: string | null
           id?: string
+          link_url?: string | null
           priority?: Database["public"]["Enums"]["task_priority"]
           status?: Database["public"]["Enums"]["task_status"]
           tags?: string[] | null
@@ -140,12 +146,15 @@ export type Database = {
         }
         Update: {
           assignee?: string | null
+          attachments?: Json | null
           category?: Database["public"]["Enums"]["task_category"]
+          cover_image_url?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
           due_date?: string | null
           id?: string
+          link_url?: string | null
           priority?: Database["public"]["Enums"]["task_priority"]
           status?: Database["public"]["Enums"]["task_status"]
           tags?: string[] | null
