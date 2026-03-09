@@ -287,7 +287,7 @@ export default function ReportCreatorPage() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] gap-3 md:gap-4">
+    <div className="flex flex-col h-[calc(100vh-4rem)] gap-2 md:gap-3 overflow-hidden">
       {/* Top bar */}
       <div className="flex flex-wrap items-center gap-2 md:gap-3">
         <Button variant="ghost" size="icon" className="h-8 w-8 md:h-9 md:w-9" onClick={() => navigate("/reports")}>
@@ -330,13 +330,13 @@ export default function ReportCreatorPage() {
       </div>
 
       {/* Mode tabs + editor */}
-      <Tabs defaultValue="manual" className="flex-1 flex flex-col min-h-0">
+      <Tabs defaultValue="manual" className="flex-1 flex flex-col min-h-0 overflow-hidden">
         <TabsList className="w-fit">
           <TabsTrigger value="manual">Manual</TabsTrigger>
           <TabsTrigger value="ai">AI Generate</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="manual" className="flex-1 flex flex-col min-h-0 mt-3">
+        <TabsContent value="manual" className="flex-1 flex flex-col min-h-0 mt-2 overflow-hidden">
           {/* Add slide buttons */}
           <div className="flex flex-wrap gap-1.5 md:gap-2 mb-3">
             {SLIDE_TYPES.map((st) => (
@@ -355,7 +355,7 @@ export default function ReportCreatorPage() {
           />
         </TabsContent>
 
-        <TabsContent value="ai" className="flex-1 flex flex-col min-h-0 mt-3">
+        <TabsContent value="ai" className="flex-1 flex flex-col min-h-0 mt-2 overflow-hidden">
           <div className="mb-3">
             <div className="space-y-3">
               <div>
@@ -439,7 +439,7 @@ function SlideEditor({
       </div>
 
       {/* Main canvas */}
-      <div className="flex-1 relative rounded-xl border border-border bg-muted overflow-hidden min-h-[240px] md:min-h-0" style={{ aspectRatio: "16/9" }}>
+      <div className="flex-1 relative rounded-xl border border-border bg-muted overflow-hidden min-h-[240px] md:min-h-0">
         {slides.length > 0 ? (
           <>
             <SlideCanvas>
