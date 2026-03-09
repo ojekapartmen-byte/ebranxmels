@@ -330,7 +330,7 @@ export default function ReportCreatorPage() {
       </div>
 
       {/* Mode tabs + editor */}
-      <Tabs defaultValue="manual" className="flex-1 flex flex-col min-h-0">
+      <Tabs defaultValue="manual" className="flex-1 flex flex-col min-h-0 overflow-hidden">
         <TabsList className="w-fit">
           <TabsTrigger value="manual">Manual</TabsTrigger>
           <TabsTrigger value="ai">AI Generate</TabsTrigger>
