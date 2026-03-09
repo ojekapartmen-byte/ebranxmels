@@ -287,7 +287,7 @@ export default function ReportCreatorPage() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] gap-3 md:gap-4">
+    <div className="flex flex-col h-[calc(100vh-4rem)] gap-2 md:gap-3 overflow-hidden">
       {/* Top bar */}
       <div className="flex flex-wrap items-center gap-2 md:gap-3">
         <Button variant="ghost" size="icon" className="h-8 w-8 md:h-9 md:w-9" onClick={() => navigate("/reports")}>
