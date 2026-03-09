@@ -1,5 +1,5 @@
-import { useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useCallback, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -49,17 +49,55 @@ const defaultSlide = (type: SlideData["type"]): SlideData => {
 
 export default function ReportCreatorPage() {
   const navigate = useNavigate();
+  const { id: reportId } = useParams<{ id: string }>();
   const { role } = useAuth();
+  const isEditMode = !!reportId;
+
   const [reportTitle, setReportTitle] = useState("Progress Report");
   const [selectedCategories, setSelectedCategories] = useState<string[]>(["development", "seo"]);
-  const [slides, setSlides] = useState<SlideData[]>([
-    defaultSlide("title"),
-  ]);
+  const [slides, setSlides] = useState<SlideData[]>([defaultSlide("title")]);
   const [activeSlide, setActiveSlide] = useState(0);
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [presenting, setPresenting] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
+  const [loading, setLoading] = useState(isEditMode);
+
+  // Load existing report in edit mode
+  useEffect(() => {
+    if (!reportId) return;
+    const load = async () => {
+      setLoading(true);
+      try {
+        const [{ data: report, error: rErr }, { data: slideRows, error: sErr }] = await Promise.all([
+          supabase.from("reports").select("*").eq("id", reportId).single(),
+          supabase.from("report_slides").select("*").eq("report_id", reportId).order("slide_index"),
+        ]);
+        if (rErr) throw rErr;
+        if (report) {
+          setReportTitle(report.title);
+          setSelectedCategories([report.category]);
+        }
+        if (!sErr && slideRows && slideRows.length > 0) {
+          const parsed: SlideData[] = slideRows.map((row) => {
+            const content = row.content as any || {};
+            return {
+              type: row.slide_type as SlideData["type"],
+              title: row.title,
+              bullets: content.bullets || undefined,
+              stats: content.stats || undefined,
+            } as SlideData;
+          });
+          setSlides(parsed);
+        }
+      } catch (e: any) {
+        toast.error("Failed to load report");
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, [reportId]);
 
   const toggleCategory = (cat: string) => {
     setSelectedCategories((prev) =>
