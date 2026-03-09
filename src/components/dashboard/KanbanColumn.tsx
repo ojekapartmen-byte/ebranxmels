@@ -13,9 +13,12 @@ interface KanbanColumnProps {
   status: TaskStatus;
   tasks: Task[];
   index: number;
+  onEditTask?: (task: Task) => void;
+  onDeleteTask?: (task: Task) => void;
+  canEdit?: boolean;
 }
 
-export function KanbanColumn({ status, tasks, index }: KanbanColumnProps) {
+export function KanbanColumn({ status, tasks, index, onEditTask, onDeleteTask, canEdit }: KanbanColumnProps) {
   const config = statusConfig[status];
   return (
     <motion.div
@@ -35,7 +38,13 @@ export function KanbanColumn({ status, tasks, index }: KanbanColumnProps) {
       </div>
       <div className="flex flex-col gap-2.5 flex-1">
         {tasks.map((task) => (
-          <TaskCard key={task.id} task={task} />
+          <TaskCard
+            key={task.id}
+            task={task}
+            onEdit={onEditTask}
+            onDelete={onDeleteTask}
+            canEdit={canEdit}
+          />
         ))}
         {tasks.length === 0 && (
           <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border p-6">
