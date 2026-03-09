@@ -136,6 +136,13 @@ export default function KanbanPage() {
         isLoading={createTask.isPending || updateTask.isPending}
       />
 
+      {/* Task Detail / Comments */}
+      <TaskDetailDialog
+        task={viewingTask}
+        open={!!viewingTask}
+        onOpenChange={(v) => !v && setViewingTask(null)}
+      />
+
       {/* Delete Confirmation */}
       <AlertDialog open={!!deletingTask} onOpenChange={(v) => !v && setDeletingTask(null)}>
         <AlertDialogContent>
