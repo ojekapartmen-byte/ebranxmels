@@ -2,11 +2,12 @@ import { Task } from "@/types/dashboard";
 import { EditableText, EditableNumber } from "./EditableText";
 
 export interface SlideData {
-  type: "title" | "task-summary" | "category-stats" | "timeline" | "metrics";
+  type: "title" | "task-summary" | "category-stats" | "timeline" | "metrics" | "image";
   title: string;
   bullets?: string[];
   stats?: Record<string, number | string>;
   tasks?: Task[];
+  imageUrl?: string;
 }
 
 export interface SlideUpdateHandler {
