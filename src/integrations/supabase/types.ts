@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      library_entries: {
+        Row: {
+          avatar_url: string | null
+          category: string
+          created_at: string
+          email: string | null
+          extra_data: Json | null
+          id: string
+          notes: string | null
+          password_hint: string | null
+          social_links: Json | null
+          title: string
+          updated_at: string
+          url: string | null
+          user_id: string
+          username: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          category?: string
+          created_at?: string
+          email?: string | null
+          extra_data?: Json | null
+          id?: string
+          notes?: string | null
+          password_hint?: string | null
+          social_links?: Json | null
+          title: string
+          updated_at?: string
+          url?: string | null
+          user_id: string
+          username?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          category?: string
+          created_at?: string
+          email?: string | null
+          extra_data?: Json | null
+          id?: string
+          notes?: string | null
+          password_hint?: string | null
+          social_links?: Json | null
+          title?: string
+          updated_at?: string
+          url?: string | null
+          user_id?: string
+          username?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

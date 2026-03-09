@@ -1,0 +1,397 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import {
+  Search, Plus, Mail, Globe, User, Key, StickyNote, Trash2,
+  Twitter, Instagram, Facebook, Linkedin, ChevronRight, Pencil,
+  ExternalLink, Copy, Eye, EyeOff
+} from "lucide-react";
+
+interface LibraryEntry {
+  id: string;
+  user_id: string;
+  title: string;
+  category: string;
+  username: string | null;
+  email: string | null;
+  password_hint: string | null;
+  url: string | null;
+  notes: string | null;
+  social_links: Record<string, string>;
+  extra_data: Record<string, string>;
+  avatar_url: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+const categoryConfig: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
+  account: { label: "Account", color: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400", icon: <User className="h-3.5 w-3.5" /> },
+  credential: { label: "Credential", color: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400", icon: <Key className="h-3.5 w-3.5" /> },
+  note: { label: "Note", color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400", icon: <StickyNote className="h-3.5 w-3.5" /> },
+};
+
+const emptyForm: Omit<LibraryEntry, "id" | "user_id" | "created_at" | "updated_at"> = {
+  title: "", category: "account", username: null, email: null,
+  password_hint: null, url: null, notes: null,
+  social_links: {}, extra_data: {}, avatar_url: null,
+};
+
+export default function LibraryPage() {
+  const { user } = useAuth();
+  const [entries, setEntries] = useState<LibraryEntry[]>([]);
+  const [selected, setSelected] = useState<LibraryEntry | null>(null);
+  const [search, setSearch] = useState("");
+  const [filterCat, setFilterCat] = useState<string>("all");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [form, setForm] = useState(emptyForm);
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const fetchEntries = async () => {
+    if (!user) return;
+    const { data, error } = await supabase
+      .from("library_entries")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+    if (error) { toast.error("Failed to load library"); return; }
+    setEntries((data as unknown as LibraryEntry[]) || []);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchEntries(); }, [user]);
+
+  const handleSave = async () => {
+    if (!user || !form.title.trim()) { toast.error("Title is required"); return; }
+    const payload = { ...form, user_id: user.id, social_links: form.social_links as any, extra_data: form.extra_data as any };
+
+    if (editMode && selected) {
+      const { error } = await supabase.from("library_entries").update(payload).eq("id", selected.id);
+      if (error) { toast.error("Update failed"); return; }
+      toast.success("Entry updated");
+    } else {
+      const { error } = await supabase.from("library_entries").insert(payload);
+      if (error) { toast.error("Create failed"); return; }
+      toast.success("Entry created");
+    }
+    setDialogOpen(false);
+    setEditMode(false);
+    setForm(emptyForm);
+    await fetchEntries();
+  };
+
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase.from("library_entries").delete().eq("id", id);
+    if (error) { toast.error("Delete failed"); return; }
+    toast.success("Entry deleted");
+    if (selected?.id === id) setSelected(null);
+    await fetchEntries();
+  };
+
+  const openEdit = (entry: LibraryEntry) => {
+    setForm({
+      title: entry.title, category: entry.category, username: entry.username,
+      email: entry.email, password_hint: entry.password_hint, url: entry.url,
+      notes: entry.notes, social_links: entry.social_links || {},
+      extra_data: entry.extra_data || {}, avatar_url: entry.avatar_url,
+    });
+    setEditMode(true);
+    setSelected(entry);
+    setDialogOpen(true);
+  };
+
+  const openCreate = () => {
+    setForm(emptyForm);
+    setEditMode(false);
+    setDialogOpen(false);
+    setTimeout(() => setDialogOpen(true), 50);
+  };
+
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    toast.success(`${label} copied`);
+  };
+
+  const filtered = entries.filter((e) => {
+    const matchSearch = e.title.toLowerCase().includes(search.toLowerCase()) ||
+      e.email?.toLowerCase().includes(search.toLowerCase()) ||
+      e.username?.toLowerCase().includes(search.toLowerCase());
+    const matchCat = filterCat === "all" || e.category === filterCat;
+    return matchSearch && matchCat;
+  });
+
+  const initials = (title: string) => title.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+
+  return (
+    <div className="h-[calc(100vh-5rem)] flex gap-0 overflow-hidden rounded-xl border border-border bg-card">
+      {/* LEFT PANEL - List */}
+      <div className="w-full md:w-[340px] lg:w-[380px] border-r border-border flex flex-col shrink-0">
+        {/* Search + Filter Header */}
+        <div className="p-3 border-b border-border space-y-2">
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search or type a command"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9 h-9 text-sm"
+              />
+            </div>
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm" onClick={openCreate} className="gap-1.5 shrink-0">
+                  <Plus className="h-3.5 w-3.5" />
+                  Create
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>{editMode ? "Edit Entry" : "New Entry"}</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 pt-2">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label>Title *</Label>
+                      <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Google Account" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Category</Label>
+                      <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="account">Account</SelectItem>
+                          <SelectItem value="credential">Credential</SelectItem>
+                          <SelectItem value="note">Note</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label>Username</Label>
+                      <Input value={form.username || ""} onChange={(e) => setForm({ ...form, username: e.target.value })} placeholder="@username" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Email</Label>
+                      <Input value={form.email || ""} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="email@example.com" />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Password Hint</Label>
+                    <Input value={form.password_hint || ""} onChange={(e) => setForm({ ...form, password_hint: e.target.value })} placeholder="Password hint or reminder" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>URL</Label>
+                    <Input value={form.url || ""} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://..." />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Social Links (JSON)</Label>
+                    <Input
+                      value={JSON.stringify(form.social_links)}
+                      onChange={(e) => { try { setForm({ ...form, social_links: JSON.parse(e.target.value) }); } catch {} }}
+                      placeholder='{"twitter": "url", "instagram": "url"}'
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Notes</Label>
+                    <Textarea value={form.notes || ""} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Private notes..." rows={4} />
+                  </div>
+                  <Button onClick={handleSave} className="w-full">{editMode ? "Update Entry" : "Create Entry"}</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+          <div className="flex gap-1.5">
+            {["all", "account", "credential", "note"].map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setFilterCat(cat)}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                  filterCat === cat
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                }`}
+              >
+                {cat === "all" ? "All" : categoryConfig[cat]?.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Entry List */}
+        <div className="flex-1 overflow-y-auto">
+          {loading ? (
+            <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">Loading...</div>
+          ) : filtered.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-32 text-muted-foreground text-sm gap-1">
+              <StickyNote className="h-5 w-5" />
+              <span>No entries found</span>
+            </div>
+          ) : (
+            filtered.map((entry) => (
+              <button
+                key={entry.id}
+                onClick={() => { setSelected(entry); setShowPassword(false); }}
+                className={`w-full flex items-center gap-3 px-3 py-3 text-left border-b border-border transition-colors hover:bg-muted/50 ${
+                  selected?.id === entry.id ? "bg-muted" : ""
+                }`}
+              >
+                <Avatar className="h-9 w-9 shrink-0">
+                  <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
+                    {initials(entry.title)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium text-foreground truncate">{entry.title}</div>
+                  <div className="text-xs text-muted-foreground truncate">
+                    {entry.username ? `@${entry.username}` : entry.email || "No details"}
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+              </button>
+            ))
+          )}
+        </div>
+      </div>
+
+      {/* RIGHT PANEL - Detail */}
+      <div className="hidden md:flex flex-1 flex-col overflow-y-auto">
+        {selected ? (
+          <div className="p-6 max-w-2xl mx-auto w-full space-y-6">
+            {/* Header */}
+            <div className="flex items-start gap-4">
+              <Avatar className="h-16 w-16">
+                <AvatarFallback className="bg-primary/10 text-primary text-xl font-bold">
+                  {initials(selected.title)}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0">
+                <h2 className="text-xl font-semibold text-foreground">{selected.title}</h2>
+                {selected.username && (
+                  <p className="text-sm text-muted-foreground">@{selected.username}</p>
+                )}
+                <Badge className={`mt-1.5 ${categoryConfig[selected.category]?.color || "bg-secondary text-secondary-foreground"}`}>
+                  {categoryConfig[selected.category]?.label || selected.category}
+                </Badge>
+              </div>
+              <div className="flex gap-2 shrink-0">
+                <Button size="sm" variant="outline" onClick={() => openEdit(selected)}>
+                  <Pencil className="h-3.5 w-3.5 mr-1" /> Edit
+                </Button>
+                <Button size="sm" variant="destructive" onClick={() => handleDelete(selected.id)}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+
+            {/* Notes */}
+            {selected.notes && (
+              <Card className="p-4">
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Private Note</h3>
+                <p className="text-sm text-foreground whitespace-pre-wrap">{selected.notes}</p>
+              </Card>
+            )}
+
+            {/* Details Grid */}
+            <div className="space-y-3">
+              {selected.email && (
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                  <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="text-sm text-foreground flex-1 truncate">{selected.email}</span>
+                  <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => copyToClipboard(selected.email!, "Email")}>
+                    <Copy className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              )}
+              {selected.username && (
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                  <User className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="text-sm text-foreground flex-1 truncate">@{selected.username}</span>
+                  <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => copyToClipboard(selected.username!, "Username")}>
+                    <Copy className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              )}
+              {selected.password_hint && (
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                  <Key className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="text-sm text-foreground flex-1 truncate">
+                    {showPassword ? selected.password_hint : "••••••••••"}
+                  </span>
+                  <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setShowPassword(!showPassword)}>
+                    {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  </Button>
+                  <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => copyToClipboard(selected.password_hint!, "Password hint")}>
+                    <Copy className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              )}
+              {selected.url && (
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+                  <Globe className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <a href={selected.url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex-1 truncate">
+                    {selected.url}
+                  </a>
+                  <Button size="sm" variant="ghost" className="h-7 px-2" asChild>
+                    <a href={selected.url} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-3.5 w-3.5" /></a>
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {/* Social Links */}
+            {selected.social_links && Object.keys(selected.social_links).length > 0 && (
+              <div>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Social Links</h3>
+                <div className="flex gap-3">
+                  {Object.entries(selected.social_links).map(([platform, url]) => {
+                    const icons: Record<string, React.ReactNode> = {
+                      twitter: <Twitter className="h-5 w-5" />,
+                      instagram: <Instagram className="h-5 w-5" />,
+                      facebook: <Facebook className="h-5 w-5" />,
+                      linkedin: <Linkedin className="h-5 w-5" />,
+                    };
+                    return (
+                      <a
+                        key={platform}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center h-10 w-10 rounded-lg bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors"
+                        title={platform}
+                      >
+                        {icons[platform.toLowerCase()] || <Globe className="h-5 w-5" />}
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Metadata */}
+            <div className="text-xs text-muted-foreground pt-4 border-t border-border">
+              Created: {new Date(selected.created_at).toLocaleDateString()} · Updated: {new Date(selected.updated_at).toLocaleDateString()}
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground gap-2">
+            <Key className="h-10 w-10 opacity-30" />
+            <p className="text-sm">Select an entry to view details</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

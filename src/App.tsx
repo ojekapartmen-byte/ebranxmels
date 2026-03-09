@@ -20,6 +20,7 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import NotFound from "./pages/NotFound";
 import SettingsPage from "./pages/SettingsPage";
 import WebAnalyticsPage from "./pages/WebAnalyticsPage";
+import LibraryPage from "./pages/LibraryPage";
 
 const queryClient = new QueryClient();
 
@@ -51,6 +52,7 @@ const App = () => (
                         <Route path="/category/:category" element={<CategoryPage />} />
                         <Route path="/settings" element={<SettingsPage />} />
                         <Route path="/analytics" element={<WebAnalyticsPage />} />
+                        <Route path="/library" element={<LibraryPage />} />
                         <Route path="*" element={<NotFound />} />
                       </Routes>
                     </DashboardLayout>

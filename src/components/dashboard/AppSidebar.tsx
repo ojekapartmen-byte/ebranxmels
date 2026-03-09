@@ -9,6 +9,7 @@ import {
   Search,
   Settings,
   Globe,
+  BookOpen,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -32,6 +33,7 @@ const mainNav = [
   { title: "Reports", url: "/reports", icon: FileText },
   { title: "Schedule", url: "/schedule", icon: CalendarDays },
   { title: "Web Analytics", url: "/analytics", icon: Globe },
+  { title: "Library", url: "/library", icon: BookOpen },
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 
