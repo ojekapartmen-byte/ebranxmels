@@ -254,7 +254,7 @@ export default function LibraryPage() {
             filtered.map((entry) => (
               <button
                 key={entry.id}
-                onClick={() => { setSelected(entry); setShowPassword(false); }}
+                onClick={() => handleSelectEntry(entry)}
                 className={`w-full flex items-center gap-3 px-3 py-3 text-left border-b border-border transition-colors hover:bg-muted/50 ${
                   selected?.id === entry.id ? "bg-muted" : ""
                 }`}
