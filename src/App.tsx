@@ -25,7 +25,10 @@ import LibraryPage from "./pages/LibraryPage";
 
 const queryClient = new QueryClient();
 
-const App = () => (
+const App = () => {
+  usePushNotifications();
+
+  return (
   <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
