@@ -11,10 +11,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Search, Plus, Mail, Globe, User, Key, StickyNote, Trash2,
   Twitter, Instagram, Facebook, Linkedin, ChevronRight, Pencil,
-  ExternalLink, Copy, Eye, EyeOff
+  ExternalLink, Copy, Eye, EyeOff, ArrowLeft
 } from "lucide-react";
 
 interface LibraryEntry {
