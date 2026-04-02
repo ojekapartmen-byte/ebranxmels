@@ -22,52 +22,57 @@ import NotFound from "./pages/NotFound";
 import SettingsPage from "./pages/SettingsPage";
 import WebAnalyticsPage from "./pages/WebAnalyticsPage";
 import LibraryPage from "./pages/LibraryPage";
+import { usePushNotifications } from "./hooks/usePushNotifications";
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <AuthProvider>
-          <RoleProvider>
-            <Routes>
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/signup" element={<SignupPage />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-              <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route
-                path="/*"
-                element={
-                  <ProtectedRoute>
-                    <DashboardLayout>
-                      <Routes>
-                        <Route path="/" element={<Index />} />
-                        <Route path="/kanban" element={<KanbanPage />} />
-                        <Route path="/reports" element={<ReportsPage />} />
-                        <Route path="/reports/create" element={<ReportCreatorPage />} />
-                        <Route path="/reports/edit/:id" element={<ReportCreatorPage />} />
-                        <Route path="/schedule" element={<SchedulePage />} />
-                        <Route path="/category/:category" element={<CategoryPage />} />
-                        <Route path="/settings" element={<SettingsPage />} />
-                        <Route path="/analytics" element={<WebAnalyticsPage />} />
-                        <Route path="/library" element={<LibraryPage />} />
-                        <Route path="*" element={<NotFound />} />
-                      </Routes>
-                    </DashboardLayout>
-                  </ProtectedRoute>
-                }
-              />
-            </Routes>
-          </RoleProvider>
-        </AuthProvider>
-      </BrowserRouter>
-    </TooltipProvider>
-    </QueryClientProvider>
-  </ThemeProvider>
-);
+const App = () => {
+  usePushNotifications();
+
+  return (
+    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <AuthProvider>
+              <RoleProvider>
+                <Routes>
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/signup" element={<SignupPage />} />
+                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                  <Route path="/reset-password" element={<ResetPasswordPage />} />
+                  <Route
+                    path="/*"
+                    element={
+                      <ProtectedRoute>
+                        <DashboardLayout>
+                          <Routes>
+                            <Route path="/" element={<Index />} />
+                            <Route path="/kanban" element={<KanbanPage />} />
+                            <Route path="/reports" element={<ReportsPage />} />
+                            <Route path="/reports/create" element={<ReportCreatorPage />} />
+                            <Route path="/reports/edit/:id" element={<ReportCreatorPage />} />
+                            <Route path="/schedule" element={<SchedulePage />} />
+                            <Route path="/category/:category" element={<CategoryPage />} />
+                            <Route path="/settings" element={<SettingsPage />} />
+                            <Route path="/analytics" element={<WebAnalyticsPage />} />
+                            <Route path="/library" element={<LibraryPage />} />
+                            <Route path="*" element={<NotFound />} />
+                          </Routes>
+                        </DashboardLayout>
+                      </ProtectedRoute>
+                    }
+                  />
+                </Routes>
+              </RoleProvider>
+            </AuthProvider>
+          </BrowserRouter>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
+  );
+};
 
 export default App;
