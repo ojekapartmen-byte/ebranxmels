@@ -10,7 +10,7 @@ export const usePushNotifications = () => {
         const permission = await Notification.requestPermission();
         if (permission === 'granted') {
           const token = await getToken(messaging, {
-            vapidKey: 'GANTI_DENGAN_VAPID_KEY_DARI_FIREBASE_CONSOLE'
+            vapidKey: 'BOrvuS27nOstPFs7flnObkrVNzF7u3i2QzcvjBa1UTsG9WwkpVbCmFv3v6DSB5WZr4_g6bUxdX1TJECy92PgHEU'
           });
           console.log('FCM Token:', token);
         } else {
