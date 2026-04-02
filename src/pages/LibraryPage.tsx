@@ -294,14 +294,14 @@ export default function LibraryPage() {
               </button>
             )}
             {/* Header */}
-            <div className="flex items-start gap-4">
-              <Avatar className="h-16 w-16">
-                <AvatarFallback className="bg-primary/10 text-primary text-xl font-bold">
+            <div className="flex items-start gap-3 md:gap-4">
+              <Avatar className="h-12 w-12 md:h-16 md:w-16">
+                <AvatarFallback className="bg-primary/10 text-primary text-lg md:text-xl font-bold">
                   {initials(selected.title)}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <h2 className="text-xl font-semibold text-foreground">{selected.title}</h2>
+                <h2 className="text-lg md:text-xl font-semibold text-foreground">{selected.title}</h2>
                 {selected.username && (
                   <p className="text-sm text-muted-foreground">@{selected.username}</p>
                 )}
