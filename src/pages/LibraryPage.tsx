@@ -144,8 +144,10 @@ export default function LibraryPage() {
 
   return (
     <div className="h-[calc(100vh-5rem)] md:h-[calc(100vh-5rem)] flex gap-0 overflow-hidden rounded-xl border border-border bg-card">
-      {/* LEFT PANEL - List */}
-      <div className="w-full md:w-[340px] lg:w-[380px] border-r border-border flex flex-col shrink-0">
+      {/* LEFT PANEL - List (hidden on mobile when detail is shown) */}
+      <div className={`w-full md:w-[340px] lg:w-[380px] md:border-r border-border flex flex-col shrink-0 ${
+        isMobile && mobileShowDetail ? "hidden" : ""
+      }`}>
         {/* Search + Filter Header */}
         <div className="p-3 border-b border-border space-y-2">
           <div className="flex items-center gap-2">
