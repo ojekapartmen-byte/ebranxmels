@@ -277,10 +277,22 @@ export default function LibraryPage() {
         </div>
       </div>
 
-      {/* RIGHT PANEL - Detail */}
-      <div className="hidden md:flex flex-1 flex-col overflow-y-auto">
+      {/* RIGHT PANEL - Detail (full screen on mobile when selected) */}
+      <div className={`flex-1 flex-col overflow-y-auto ${
+        isMobile ? (mobileShowDetail ? "flex" : "hidden") : "hidden md:flex"
+      }`}>
         {selected ? (
-          <div className="p-6 max-w-2xl mx-auto w-full space-y-6">
+          <div className="p-4 md:p-6 max-w-2xl mx-auto w-full space-y-5 md:space-y-6">
+            {/* Mobile back button */}
+            {isMobile && (
+              <button
+                onClick={() => setMobileShowDetail(false)}
+                className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors -ml-1"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back
+              </button>
+            )}
             {/* Header */}
             <div className="flex items-start gap-4">
               <Avatar className="h-16 w-16">
