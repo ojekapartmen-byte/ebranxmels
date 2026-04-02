@@ -136,8 +136,14 @@ export default function LibraryPage() {
 
   const initials = (title: string) => title.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
 
+  const handleSelectEntry = (entry: LibraryEntry) => {
+    setSelected(entry);
+    setShowPassword(false);
+    if (isMobile) setMobileShowDetail(true);
+  };
+
   return (
-    <div className="h-[calc(100vh-5rem)] flex gap-0 overflow-hidden rounded-xl border border-border bg-card">
+    <div className="h-[calc(100vh-5rem)] md:h-[calc(100vh-5rem)] flex gap-0 overflow-hidden rounded-xl border border-border bg-card">
       {/* LEFT PANEL - List */}
       <div className="w-full md:w-[340px] lg:w-[380px] border-r border-border flex flex-col shrink-0">
         {/* Search + Filter Header */}
