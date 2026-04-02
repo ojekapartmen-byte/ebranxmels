@@ -11,10 +11,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Search, Plus, Mail, Globe, User, Key, StickyNote, Trash2,
   Twitter, Instagram, Facebook, Linkedin, ChevronRight, Pencil,
-  ExternalLink, Copy, Eye, EyeOff
+  ExternalLink, Copy, Eye, EyeOff, ArrowLeft
 } from "lucide-react";
 
 interface LibraryEntry {
@@ -48,8 +49,10 @@ const emptyForm: Omit<LibraryEntry, "id" | "user_id" | "created_at" | "updated_a
 
 export default function LibraryPage() {
   const { user } = useAuth();
+  const isMobile = useIsMobile();
   const [entries, setEntries] = useState<LibraryEntry[]>([]);
   const [selected, setSelected] = useState<LibraryEntry | null>(null);
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [search, setSearch] = useState("");
   const [filterCat, setFilterCat] = useState<string>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -133,10 +136,18 @@ export default function LibraryPage() {
 
   const initials = (title: string) => title.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
 
+  const handleSelectEntry = (entry: LibraryEntry) => {
+    setSelected(entry);
+    setShowPassword(false);
+    if (isMobile) setMobileShowDetail(true);
+  };
+
   return (
-    <div className="h-[calc(100vh-5rem)] flex gap-0 overflow-hidden rounded-xl border border-border bg-card">
-      {/* LEFT PANEL - List */}
-      <div className="w-full md:w-[340px] lg:w-[380px] border-r border-border flex flex-col shrink-0">
+    <div className="h-[calc(100vh-5rem)] md:h-[calc(100vh-5rem)] flex gap-0 overflow-hidden rounded-xl border border-border bg-card">
+      {/* LEFT PANEL - List (hidden on mobile when detail is shown) */}
+      <div className={`w-full md:w-[340px] lg:w-[380px] md:border-r border-border flex flex-col shrink-0 ${
+        isMobile && mobileShowDetail ? "hidden" : ""
+      }`}>
         {/* Search + Filter Header */}
         <div className="p-3 border-b border-border space-y-2">
           <div className="flex items-center gap-2">
@@ -243,7 +254,7 @@ export default function LibraryPage() {
             filtered.map((entry) => (
               <button
                 key={entry.id}
-                onClick={() => { setSelected(entry); setShowPassword(false); }}
+                onClick={() => handleSelectEntry(entry)}
                 className={`w-full flex items-center gap-3 px-3 py-3 text-left border-b border-border transition-colors hover:bg-muted/50 ${
                   selected?.id === entry.id ? "bg-muted" : ""
                 }`}
@@ -266,19 +277,31 @@ export default function LibraryPage() {
         </div>
       </div>
 
-      {/* RIGHT PANEL - Detail */}
-      <div className="hidden md:flex flex-1 flex-col overflow-y-auto">
+      {/* RIGHT PANEL - Detail (full screen on mobile when selected) */}
+      <div className={`flex-1 flex-col overflow-y-auto ${
+        isMobile ? (mobileShowDetail ? "flex" : "hidden") : "hidden md:flex"
+      }`}>
         {selected ? (
-          <div className="p-6 max-w-2xl mx-auto w-full space-y-6">
+          <div className="p-4 md:p-6 max-w-2xl mx-auto w-full space-y-5 md:space-y-6">
+            {/* Mobile back button */}
+            {isMobile && (
+              <button
+                onClick={() => setMobileShowDetail(false)}
+                className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors -ml-1"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back
+              </button>
+            )}
             {/* Header */}
-            <div className="flex items-start gap-4">
-              <Avatar className="h-16 w-16">
-                <AvatarFallback className="bg-primary/10 text-primary text-xl font-bold">
+            <div className="flex items-start gap-3 md:gap-4">
+              <Avatar className="h-12 w-12 md:h-16 md:w-16">
+                <AvatarFallback className="bg-primary/10 text-primary text-lg md:text-xl font-bold">
                   {initials(selected.title)}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <h2 className="text-xl font-semibold text-foreground">{selected.title}</h2>
+                <h2 className="text-lg md:text-xl font-semibold text-foreground">{selected.title}</h2>
                 {selected.username && (
                   <p className="text-sm text-muted-foreground">@{selected.username}</p>
                 )}
