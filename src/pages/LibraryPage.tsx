@@ -49,8 +49,10 @@ const emptyForm: Omit<LibraryEntry, "id" | "user_id" | "created_at" | "updated_a
 
 export default function LibraryPage() {
   const { user } = useAuth();
+  const isMobile = useIsMobile();
   const [entries, setEntries] = useState<LibraryEntry[]>([]);
   const [selected, setSelected] = useState<LibraryEntry | null>(null);
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [search, setSearch] = useState("");
   const [filterCat, setFilterCat] = useState<string>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
