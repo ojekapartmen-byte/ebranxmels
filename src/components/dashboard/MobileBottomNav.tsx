@@ -7,6 +7,7 @@ import {
   Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 
 const navItems = [
   { title: "Home", url: "/", icon: LayoutDashboard },
@@ -25,8 +26,8 @@ export function MobileBottomNav() {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-lg md:hidden safe-area-bottom">
-      <div className="flex items-center justify-around h-16 px-2">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/50 bg-card/95 backdrop-blur-2xl md:hidden safe-area-bottom">
+      <div className="flex items-center justify-around h-[68px] px-1">
         {navItems.map((item) => {
           const active = isActive(item.url);
           return (
@@ -34,14 +35,26 @@ export function MobileBottomNav() {
               key={item.url}
               to={item.url}
               className={cn(
-                "flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-colors min-w-[56px]",
+                "relative flex flex-col items-center gap-0.5 px-3 py-2 rounded-2xl transition-all min-w-[60px]",
                 active
                   ? "text-primary"
-                  : "text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground active:text-foreground"
               )}
             >
-              <item.icon className={cn("h-5 w-5", active && "stroke-[2.5]")} />
-              <span className="text-[10px] font-medium leading-none">{item.title}</span>
+              {active && (
+                <motion.div
+                  layoutId="bottomNavIndicator"
+                  className="absolute -top-1 w-6 h-1 rounded-full bg-primary"
+                  transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                />
+              )}
+              <item.icon className={cn("h-[22px] w-[22px]", active && "stroke-[2.5]")} />
+              <span className={cn(
+                "text-[10px] leading-none mt-0.5",
+                active ? "font-bold" : "font-medium"
+              )}>
+                {item.title}
+              </span>
             </Link>
           );
         })}
