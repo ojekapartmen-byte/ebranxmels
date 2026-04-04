@@ -55,6 +55,7 @@ export default function KanbanPage() {
   const isMobile = useIsMobile();
   const { data: tasks = [], isLoading } = useTasks();
 
+  const createTask = useCreateTask();
   const updateTaskStatus = useUpdateTaskStatus();
   const updateTask = useUpdateTask();
   const deleteTask = useDeleteTask();
