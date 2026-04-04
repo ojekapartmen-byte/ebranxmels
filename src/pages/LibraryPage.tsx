@@ -220,6 +220,17 @@ export default function LibraryPage() {
                     <Label>Notes</Label>
                     <Textarea value={form.notes || ""} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Private notes..." rows={4} />
                   </div>
+                  {editMode && selected && user && (
+                    <div className="space-y-1.5">
+                      <Label>Media</Label>
+                      <MediaUploader
+                        userId={user.id}
+                        entryId={selected.id}
+                        mediaUrls={(form.extra_data as Record<string, any>)?.media_urls || []}
+                        onMediaChange={(urls) => setForm({ ...form, extra_data: { ...form.extra_data, media_urls: urls } })}
+                      />
+                    </div>
+                  )}
                   <Button onClick={handleSave} className="w-full">{editMode ? "Update Entry" : "Create Entry"}</Button>
                 </div>
               </DialogContent>
