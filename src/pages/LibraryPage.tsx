@@ -30,7 +30,7 @@ interface LibraryEntry {
   url: string | null;
   notes: string | null;
   social_links: Record<string, string>;
-  extra_data: Record<string, string>;
+  extra_data: Record<string, any>;
   avatar_url: string | null;
   created_at: string;
   updated_at: string;
