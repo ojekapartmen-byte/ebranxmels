@@ -339,6 +339,20 @@ export default function LibraryPage() {
               </Card>
             )}
 
+            {/* Media */}
+            {((selected.extra_data as any)?.media_urls?.length > 0) && (
+              <div>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Media</h3>
+                <MediaUploader
+                  userId={user?.id || ""}
+                  entryId={selected.id}
+                  mediaUrls={(selected.extra_data as any)?.media_urls || []}
+                  onMediaChange={() => {}}
+                  readOnly
+                />
+              </div>
+            )}
+
             {/* Details Grid */}
             <div className="space-y-3">
               {selected.email && (
