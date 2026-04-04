@@ -20,18 +20,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           {/* Mobile header - app-style sticky bar */}
           <header className="h-14 md:h-14 flex items-center justify-between border-b border-border/50 px-4 md:px-5 glass-strong sticky top-0 z-30 safe-area-top">
             <div className="flex items-center gap-2.5">
-              <SidebarTrigger className="" />
-              <div className="flex items-center gap-2.5 md:hidden">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary shadow-sm">
-                  <span className="text-xs font-bold text-primary-foreground">TF</span>
-                </div>
-                <div>
-                  <h1 className="text-sm font-bold text-foreground leading-tight">TaskFlow</h1>
-                  <p className="text-[10px] text-muted-foreground leading-tight">
-                    {role === "admin" ? "Admin" : "Client"}
-                  </p>
-                </div>
-              </div>
+              <SidebarTrigger />
               <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider hidden md:inline">
                 {role === "admin" ? "Admin Panel" : "Client Portal"}
               </span>
