@@ -20,7 +20,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           {/* Mobile header - app-style sticky bar */}
           <header className="h-14 md:h-14 flex items-center justify-between border-b border-border/50 px-4 md:px-5 glass-strong sticky top-0 z-30 safe-area-top">
             <div className="flex items-center gap-2.5">
-              <SidebarTrigger className="hidden md:flex" />
+              <SidebarTrigger className="" />
               <div className="flex items-center gap-2.5 md:hidden">
                 <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary shadow-sm">
                   <span className="text-xs font-bold text-primary-foreground">TF</span>
