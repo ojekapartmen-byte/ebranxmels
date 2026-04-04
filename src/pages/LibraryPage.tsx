@@ -17,6 +17,7 @@ import {
   Twitter, Instagram, Facebook, Linkedin, ChevronRight, Pencil,
   ExternalLink, Copy, Eye, EyeOff, ArrowLeft
 } from "lucide-react";
+import MediaUploader from "@/components/library/MediaUploader";
 
 interface LibraryEntry {
   id: string;
