@@ -3,7 +3,7 @@ import { KanbanColumn } from "@/components/dashboard/KanbanColumn";
 import { TaskFormDialog, TaskFormValues } from "@/components/dashboard/TaskFormDialog";
 import { TaskDetailDialog } from "@/components/dashboard/TaskDetailDialog";
 import { useTasks } from "@/hooks/useTasks";
-import { useCreateTask, useUpdateTask, useDeleteTask } from "@/hooks/useTaskMutations";
+import { useCreateTask, useUpdateTask, useUpdateTaskStatus, useDeleteTask } from "@/hooks/useTaskMutations";
 import { Task, TaskStatus } from "@/types/dashboard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
