@@ -17,6 +17,7 @@ import {
   Twitter, Instagram, Facebook, Linkedin, ChevronRight, Pencil,
   ExternalLink, Copy, Eye, EyeOff, ArrowLeft
 } from "lucide-react";
+import MediaUploader from "@/components/library/MediaUploader";
 
 interface LibraryEntry {
   id: string;
@@ -29,7 +30,7 @@ interface LibraryEntry {
   url: string | null;
   notes: string | null;
   social_links: Record<string, string>;
-  extra_data: Record<string, string>;
+  extra_data: Record<string, any>;
   avatar_url: string | null;
   created_at: string;
   updated_at: string;
@@ -219,6 +220,17 @@ export default function LibraryPage() {
                     <Label>Notes</Label>
                     <Textarea value={form.notes || ""} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Private notes..." rows={4} />
                   </div>
+                  {editMode && selected && user && (
+                    <div className="space-y-1.5">
+                      <Label>Media</Label>
+                      <MediaUploader
+                        userId={user.id}
+                        entryId={selected.id}
+                        mediaUrls={(form.extra_data as Record<string, any>)?.media_urls || []}
+                        onMediaChange={(urls) => setForm({ ...form, extra_data: { ...form.extra_data, media_urls: urls } })}
+                      />
+                    </div>
+                  )}
                   <Button onClick={handleSave} className="w-full">{editMode ? "Update Entry" : "Create Entry"}</Button>
                 </div>
               </DialogContent>
@@ -325,6 +337,20 @@ export default function LibraryPage() {
                 <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Private Note</h3>
                 <p className="text-sm text-foreground whitespace-pre-wrap">{selected.notes}</p>
               </Card>
+            )}
+
+            {/* Media */}
+            {((selected.extra_data as any)?.media_urls?.length > 0) && (
+              <div>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Media</h3>
+                <MediaUploader
+                  userId={user?.id || ""}
+                  entryId={selected.id}
+                  mediaUrls={(selected.extra_data as any)?.media_urls || []}
+                  onMediaChange={() => {}}
+                  readOnly
+                />
+              </div>
             )}
 
             {/* Details Grid */}
