@@ -105,7 +105,7 @@ export default function KanbanPage() {
     }
 
     if (targetStatus && targetStatus !== task.status) {
-      updateTask.mutate({ id: taskId, status: targetStatus });
+      updateTaskStatus.mutate({ id: taskId, status: targetStatus });
     }
   };
 
