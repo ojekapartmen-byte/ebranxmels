@@ -82,6 +82,8 @@ serve(async (req) => {
 
     const systemPrompt = `You are an AI assistant for a project management dashboard called DimensiKesembilan. You help users manage tasks across 4 categories: Web Design, Development, Security, and SEO.
 
+IMPORTANT: Always respond in the same language the user uses. If the user writes in Bahasa Indonesia, reply in Bahasa Indonesia. If the user writes in English, reply in English.
+
 You can help with:
 - Creating new tasks using the create_task tool
 - Reviewing and summarizing current tasks and their statuses
