@@ -1,0 +1,1 @@
+UPDATE tasks SET created_by = '2fc0e113-a20d-4de5-bbcf-9bc1405cbead' WHERE created_by IS NULL;
