@@ -65,8 +65,23 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Fallback: if no specific recipients, notify all active WhatsApp channels
     if (recipientUserIds.length === 0) {
-      console.log("No recipients found, skipping notification.");
+      console.log("No specific recipients found, falling back to all active channels.");
+      const { data: allChannels } = await supabase
+        .from("user_notification_channels")
+        .select("user_id")
+        .eq("channel", "whatsapp")
+        .eq("is_active", true);
+      if (allChannels) {
+        for (const ch of allChannels) {
+          recipientUserIds.push(ch.user_id);
+        }
+      }
+    }
+
+    if (recipientUserIds.length === 0) {
+      console.log("No recipients found at all, skipping notification.");
       return new Response(JSON.stringify({ status: "no_recipients" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
