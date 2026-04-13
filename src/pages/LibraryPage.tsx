@@ -83,8 +83,10 @@ export default function LibraryPage() {
   useEffect(() => { fetchEntries(); }, [user]);
 
   const handleSave = async () => {
-    if (!user || !form.title.trim()) { toast.error("Title is required"); return; }
-    const payload = { ...form, user_id: user.id, social_links: form.social_links as any, extra_data: form.extra_data as any };
+    if (!user || !form.title.trim()) { toast.error("Nama aset wajib diisi"); return; }
+    const { custom_fields, due_date, ...rest } = form;
+    const extraData = { ...rest.extra_data, custom_fields, due_date };
+    const payload = { ...rest, user_id: user.id, social_links: rest.social_links as any, extra_data: extraData as any };
 
     if (editMode && selected) {
       const { error } = await supabase.from("library_entries").update(payload).eq("id", selected.id);
@@ -110,11 +112,14 @@ export default function LibraryPage() {
   };
 
   const openEdit = (entry: LibraryEntry) => {
+    const ed = (entry.extra_data || {}) as Record<string, any>;
     setForm({
       title: entry.title, category: entry.category, username: entry.username,
       email: entry.email, password_hint: entry.password_hint, url: entry.url,
       notes: entry.notes, social_links: entry.social_links || {},
       extra_data: entry.extra_data || {}, avatar_url: entry.avatar_url,
+      custom_fields: ed.custom_fields || [],
+      due_date: ed.due_date || "",
     });
     setEditMode(true);
     setSelected(entry);
@@ -174,70 +179,159 @@ export default function LibraryPage() {
                   Create
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>{editMode ? "Edit Entry" : "New Entry"}</DialogTitle>
+              <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto p-0">
+                <DialogHeader className="px-4 pt-4 pb-2">
+                  <DialogTitle className="text-base font-bold">
+                    {editMode ? "Edit Aset (Ebran Perpus)" : "Tambah Aset Baru (Ebran Perpus)"}
+                  </DialogTitle>
                 </DialogHeader>
-                <div className="space-y-4 pt-2">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label>Title *</Label>
-                      <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Google Account" />
+                <div className="px-4 pb-4 space-y-4">
+                  {/* INFORMASI DASAR */}
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2 border-b border-emerald-200 dark:border-emerald-800 pb-1">
+                      Informasi Dasar
                     </div>
-                    <div className="space-y-1.5">
-                      <Label>Category</Label>
-                      <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="account">Account</SelectItem>
-                          <SelectItem value="credential">Credential</SelectItem>
-                          <SelectItem value="note">Note</SelectItem>
-                        </SelectContent>
-                      </Select>
+                    <div className="grid grid-cols-2 gap-3 mb-2">
+                      <div className="space-y-1">
+                        <Label className="text-xs">Nama Aset</Label>
+                        <Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g., Vercel, Lovable" className="h-8 text-sm" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs">Kategori</Label>
+                        <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
+                          <SelectTrigger className="h-8 text-sm"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="account">Alat Dev</SelectItem>
+                            <SelectItem value="credential">Credential</SelectItem>
+                            <SelectItem value="note">Note</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">URL Website</Label>
+                      <Input value={form.url || ""} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://..." className="h-8 text-sm" />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1.5">
-                      <Label>Username</Label>
-                      <Input value={form.username || ""} onChange={(e) => setForm({ ...form, username: e.target.value })} placeholder="@username" />
+
+                  {/* UNGGAH MEDIA ASET */}
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2 border-b border-emerald-200 dark:border-emerald-800 pb-1">
+                      Unggah Media Aset (Ikon / Gambar Unggulan)
                     </div>
-                    <div className="space-y-1.5">
-                      <Label>Email</Label>
-                      <Input value={form.email || ""} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="email@example.com" />
+                    <div className="flex items-center gap-3 p-3 rounded-lg border border-dashed border-border bg-muted/30">
+                      <div className="h-10 w-10 rounded-md bg-muted flex items-center justify-center shrink-0">
+                        <Image className="h-5 w-5 text-muted-foreground" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-muted-foreground">Pratinjau Ikon / Thumbnail</p>
+                        <p className="text-[10px] text-muted-foreground/70">(Pilih Satu)</p>
+                      </div>
+                      <Button size="sm" variant="outline" className="shrink-0 h-7 text-xs" onClick={() => document.getElementById('icon-upload')?.click()}>
+                        Pilih File
+                      </Button>
+                      <input id="icon-upload" type="file" accept="image/*" className="hidden" onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const url = URL.createObjectURL(file);
+                          setForm({ ...form, avatar_url: url });
+                        }
+                      }} />
                     </div>
                   </div>
-                  <div className="space-y-1.5">
-                    <Label>Password Hint</Label>
-                    <Input value={form.password_hint || ""} onChange={(e) => setForm({ ...form, password_hint: e.target.value })} placeholder="Password hint or reminder" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>URL</Label>
-                    <Input value={form.url || ""} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://..." />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>Social Links (JSON)</Label>
-                    <Input
-                      value={JSON.stringify(form.social_links)}
-                      onChange={(e) => { try { setForm({ ...form, social_links: JSON.parse(e.target.value) }); } catch {} }}
-                      placeholder='{"twitter": "url", "instagram": "url"}'
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label>Notes</Label>
-                    <Textarea value={form.notes || ""} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Private notes..." rows={4} />
-                  </div>
-                  {editMode && selected && user && (
-                    <div className="space-y-1.5">
-                      <Label>Media</Label>
+
+                  {/* UNGGAH MEDIA DOKUMENTASI */}
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2 border-b border-emerald-200 dark:border-emerald-800 pb-1">
+                      Unggah Media Dokumentasi (Banyak File)
+                    </div>
+                    {editMode && selected && user ? (
                       <MediaUploader
                         userId={user.id}
                         entryId={selected.id}
                         mediaUrls={(form.extra_data as Record<string, any>)?.media_urls || []}
                         onMediaChange={(urls) => setForm({ ...form, extra_data: { ...form.extra_data, media_urls: urls } })}
                       />
+                    ) : (
+                      <div className="flex items-center gap-3 p-3 rounded-lg border border-dashed border-border bg-muted/30">
+                        <div className="h-10 w-10 rounded-md bg-muted flex items-center justify-center shrink-0">
+                          <FileText className="h-5 w-5 text-muted-foreground" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs text-muted-foreground">Unggah Gambar, Video, PDF Dok.</p>
+                          <p className="text-[10px] text-muted-foreground/70">(Mendukung Banyak File)</p>
+                        </div>
+                        <Button size="sm" variant="outline" className="shrink-0 h-7 text-xs" disabled>
+                          Pilih File
+                        </Button>
+                      </div>
+                    )}
+                    <p className="text-[10px] text-muted-foreground mt-1">Format file: PNG, JPG, JPEG, GIF, PDF, MP4</p>
+                  </div>
+
+                  {/* DATA LANJUTAN & INTEGRASI */}
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2 border-b border-emerald-200 dark:border-emerald-800 pb-1">
+                      Data Lanjutan & Integrasi
                     </div>
-                  )}
-                  <Button onClick={handleSave} className="w-full">{editMode ? "Update Entry" : "Create Entry"}</Button>
+                    <div className="space-y-2">
+                      <div className="space-y-1">
+                        <Label className="text-xs">Tanggal Jatuh Tempo</Label>
+                        <Input type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} className="h-8 text-sm" />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-xs">Field Kustom (Bisa Ditambah Berkali kali)</Label>
+                        {form.custom_fields.map((field, i) => (
+                          <div key={i} className="flex items-center gap-2">
+                            <Input
+                              value={field.key}
+                              onChange={(e) => {
+                                const updated = [...form.custom_fields];
+                                updated[i] = { ...updated[i], key: e.target.value };
+                                setForm({ ...form, custom_fields: updated });
+                              }}
+                              placeholder="Key"
+                              className="h-8 text-sm flex-1"
+                            />
+                            <Input
+                              value={field.value}
+                              type={field.key.toLowerCase().includes("secret") || field.key.toLowerCase().includes("password") || field.key.toLowerCase().includes("api") ? "password" : "text"}
+                              onChange={(e) => {
+                                const updated = [...form.custom_fields];
+                                updated[i] = { ...updated[i], value: e.target.value };
+                                setForm({ ...form, custom_fields: updated });
+                              }}
+                              placeholder="value"
+                              className="h-8 text-sm flex-1"
+                            />
+                            <Button size="sm" variant="ghost" className="h-8 w-8 p-0 shrink-0" onClick={() => {
+                              setForm({ ...form, custom_fields: form.custom_fields.filter((_, idx) => idx !== i) });
+                            }}>
+                              <X className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        ))}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="w-full h-8 text-xs gap-1"
+                          onClick={() => setForm({ ...form, custom_fields: [...form.custom_fields, { key: "", value: "" }] })}
+                        >
+                          <Plus className="h-3 w-3" /> Tambah Field Kustom Baru
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Footer Buttons */}
+                  <div className="flex justify-end gap-2 pt-2 border-t border-border">
+                    <Button variant="outline" size="sm" onClick={() => setDialogOpen(false)}>
+                      Batal
+                    </Button>
+                    <Button size="sm" onClick={handleSave} className="bg-emerald-700 hover:bg-emerald-800 text-white">
+                      {editMode ? "Update Aset" : "Simpan Aset"}
+                    </Button>
+                  </div>
                 </div>
               </DialogContent>
             </Dialog>
