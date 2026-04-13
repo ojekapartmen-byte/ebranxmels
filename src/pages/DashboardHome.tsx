@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StatCard } from "@/components/dashboard/StatCard";
+
 import { TaskCard } from "@/components/dashboard/TaskCard";
 import { TaskFormDialog, TaskFormValues } from "@/components/dashboard/TaskFormDialog";
 import { useAuth } from "@/contexts/AuthContext";
@@ -7,7 +7,6 @@ import { useTasks } from "@/hooks/useTasks";
 import { useReports } from "@/hooks/useReports";
 import { useUpdateTask, useDeleteTask } from "@/hooks/useTaskMutations";
 import { Task } from "@/types/dashboard";
-import { CheckCircle2, Clock, AlertTriangle, ListTodo } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
@@ -29,8 +28,6 @@ export default function DashboardHome() {
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
 
   const recentTasks = tasks.slice(0, 4);
-  const completedCount = tasks.filter((t) => t.status === "done").length;
-  const inProgressCount = tasks.filter((t) => t.status === "in-progress").length;
 
 
   const handleEditSubmit = (values: TaskFormValues) => {
@@ -64,32 +61,6 @@ export default function DashboardHome() {
         </p>
       </motion.div>
 
-      {/* Stat cards - horizontal scroll on mobile */}
-      <div className="flex gap-3 overflow-x-auto pb-1 -mx-4 px-4 md:mx-0 md:px-0 md:grid md:grid-cols-4 hide-scrollbar">
-        {[
-          { title: "Tasks", value: tasks.length, sub: "total", icon: ListTodo, color: "bg-primary/10 text-primary" },
-          { title: "Done", value: completedCount, sub: `${tasks.length ? Math.round((completedCount / tasks.length) * 100) : 0}%`, icon: CheckCircle2, color: "bg-category-seo/10 text-category-seo" },
-          { title: "Active", value: inProgressCount, sub: "in progress", icon: Clock, color: "bg-category-dev/10 text-category-dev" },
-          { title: "Reports", value: reports.length, sub: `${reports.filter((r) => r.status === "published").length} published`, icon: AlertTriangle, color: "bg-category-security/10 text-category-security" },
-        ].map((stat, i) => (
-          <motion.div
-            key={stat.title}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.05 }}
-            className="min-w-[140px] md:min-w-0 flex-shrink-0 md:flex-shrink"
-          >
-            <StatCard
-              title={stat.title}
-              value={stat.value}
-              subtitle={stat.sub}
-              icon={stat.icon}
-              color={stat.color}
-              delay={0}
-            />
-          </motion.div>
-        ))}
-      </div>
 
 
       {/* Recent Tasks */}
