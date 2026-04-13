@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Input } from "@/components/ui/input";
@@ -14,8 +14,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Search, Plus, Mail, Globe, User, Key, StickyNote, Trash2,
   Twitter, Instagram, Facebook, Linkedin, ChevronRight, Pencil,
-  ExternalLink, Copy, Eye, EyeOff, ArrowLeft, Upload, Image,
-  FileText, CalendarIcon, X
+  ExternalLink, Copy, Eye, EyeOff, ArrowLeft, Image,
+  FileText, X
 } from "lucide-react";
 import MediaUploader from "@/components/library/MediaUploader";
 
