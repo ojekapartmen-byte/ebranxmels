@@ -1,9 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -15,7 +14,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Search, Plus, Mail, Globe, User, Key, StickyNote, Trash2,
   Twitter, Instagram, Facebook, Linkedin, ChevronRight, Pencil,
-  ExternalLink, Copy, Eye, EyeOff, ArrowLeft
+  ExternalLink, Copy, Eye, EyeOff, ArrowLeft, Upload, Image,
+  FileText, CalendarIcon, X
 } from "lucide-react";
 import MediaUploader from "@/components/library/MediaUploader";
 
@@ -42,10 +42,16 @@ const categoryConfig: Record<string, { label: string; color: string; icon: React
   note: { label: "Note", color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400", icon: <StickyNote className="h-3.5 w-3.5" /> },
 };
 
-const emptyForm: Omit<LibraryEntry, "id" | "user_id" | "created_at" | "updated_at"> = {
+interface CustomField {
+  key: string;
+  value: string;
+}
+
+const emptyForm: Omit<LibraryEntry, "id" | "user_id" | "created_at" | "updated_at"> & { custom_fields: CustomField[]; due_date: string } = {
   title: "", category: "account", username: null, email: null,
   password_hint: null, url: null, notes: null,
   social_links: {}, extra_data: {}, avatar_url: null,
+  custom_fields: [], due_date: "",
 };
 
 export default function LibraryPage() {
