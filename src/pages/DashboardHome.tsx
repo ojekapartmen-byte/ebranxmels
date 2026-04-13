@@ -7,7 +7,7 @@ import { useTasks } from "@/hooks/useTasks";
 import { useReports } from "@/hooks/useReports";
 import { useUpdateTask, useDeleteTask } from "@/hooks/useTaskMutations";
 import { Task } from "@/types/dashboard";
-import { CheckCircle2, Clock, AlertTriangle, ListTodo, Palette, Code2, Shield, Search, ChevronRight } from "lucide-react";
+import { CheckCircle2, Clock, AlertTriangle, ListTodo } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
@@ -32,12 +32,6 @@ export default function DashboardHome() {
   const completedCount = tasks.filter((t) => t.status === "done").length;
   const inProgressCount = tasks.filter((t) => t.status === "in-progress").length;
 
-  const categories = [
-    { name: "Design", icon: Palette, count: tasks.filter((t) => t.category === "design").length, colorClass: "bg-category-design/10 category-design", path: "/category/design" },
-    { name: "Dev", icon: Code2, count: tasks.filter((t) => t.category === "development").length, colorClass: "bg-category-dev/10 category-dev", path: "/category/development" },
-    { name: "Security", icon: Shield, count: tasks.filter((t) => t.category === "security").length, colorClass: "bg-category-security/10 category-security", path: "/category/security" },
-    { name: "SEO", icon: Search, count: tasks.filter((t) => t.category === "seo").length, colorClass: "bg-category-seo/10 category-seo", path: "/category/seo" },
-  ];
 
   const handleEditSubmit = (values: TaskFormValues) => {
     if (!editingTask) return;
@@ -97,34 +91,6 @@ export default function DashboardHome() {
         ))}
       </div>
 
-      {/* Categories - grid of rounded cards */}
-      <div>
-        <h2 className="text-sm font-semibold text-foreground mb-3">Categories</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
-          {categories.map((cat, i) => (
-            <motion.div
-              key={cat.name}
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.15 + i * 0.04 }}
-            >
-              <Link
-                to={cat.path}
-                className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3.5 transition-all hover:shadow-md hover:border-primary/20 press-scale"
-              >
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${cat.colorClass}`}>
-                  <cat.icon className="h-4.5 w-4.5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-foreground">{cat.name}</p>
-                  <p className="text-xs text-muted-foreground">{cat.count} tasks</p>
-                </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-      </div>
 
       {/* Recent Tasks */}
       <div>
