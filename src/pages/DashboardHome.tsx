@@ -7,7 +7,7 @@ import { useTasks } from "@/hooks/useTasks";
 import { useReports } from "@/hooks/useReports";
 import { useUpdateTask, useDeleteTask } from "@/hooks/useTaskMutations";
 import { Task } from "@/types/dashboard";
-import { CheckCircle2, Clock, AlertTriangle, ListTodo, Palette, Code2, Shield, Search, ChevronRight } from "lucide-react";
+import { CheckCircle2, Clock, AlertTriangle, ListTodo } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
