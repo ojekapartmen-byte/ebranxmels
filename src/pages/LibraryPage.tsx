@@ -193,9 +193,10 @@ export default function LibraryPage() {
                       <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="account">Alat Dev</SelectItem>
-                          <SelectItem value="credential">Credential</SelectItem>
-                          <SelectItem value="note">Note</SelectItem>
+                          <SelectItem value="account">Email</SelectItem>
+                          <SelectItem value="credential">Sosial Media</SelectItem>
+                          <SelectItem value="note">wordpress</SelectItem>
+                          <SelectItem value="note">website</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
